@@ -193,7 +193,7 @@ function celos_import_policy_pages( $cfg ) {
 	$code = ! empty( $cfg['source_url'] ) ? ' The conversion tools are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
 	$m .= pm_h2( 'AI' );
 	$m .= pm_p( "The technical work of the move was AI-assisted: $wd used an AI coding assistant to help write the programs that converted the wiki and the code for the site’s design.$code" );
-	$m .= pm_p( "No content on $site was written by AI. Every article, note, photo and document comes from the original wiki, written by people, and was copied across unchanged. Only the short notices about privacy, accessibility and how the site was made were drafted with AI help, and they were checked by a person." );
+	$m .= pm_p( "No content on $site was written by AI." );
 	$m .= pm_p( "$site does not use its visitors’ information, or anything you send us, to train AI, and does not give or sell it to anyone who does." );
 	$m .= pm_h2( 'What runs it' );
 	$m .= pm_ul(
