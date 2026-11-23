@@ -66,7 +66,7 @@ body { -webkit-text-size-adjust: 100%; }
 }
 @media (max-width: 781px) {
 	.celos-header { margin-top: 0; border-width: 0 0 5px; background-size: 110px auto; }
-	.celos-header-inner { padding-right: 90px; min-height: 64px; }
+	.celos-header-inner { padding-right: 120px; min-height: 64px; }
 	.celos-site-title { text-align: left; font-size: 1.5rem !important; }
 	.celos-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "right" "left"; padding-top: 0.75rem; }
 	.celos-main { border-width: 1px 0; }
@@ -137,6 +137,24 @@ body { -webkit-text-size-adjust: 100%; }
 	background: #eeeeee;
 }
 .celos-content h3 { margin-top: 1.5rem; }
+/* FoldersCMS sites: wiki "!" headings were a green bar with white Arial text
+   (#72a372 in the skin; the darker green keeps 5:1 contrast), "!!" teal, "!!!" grey. */
+body:not(.celos-style-dufferin) :where(.celos-content, .celos-include) h2.wp-block-heading:not([class*="is-divider-"]) {
+	border-top: 0;
+	background: var(--wp--preset--color--primary-dark);
+	color: #fff;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 1.3rem;
+	font-weight: 700;
+	padding: 0.15rem 0.4rem;
+}
+body:not(.celos-style-dufferin) :where(.celos-content, .celos-include) h2.wp-block-heading:not([class*="is-divider-"]) a { color: #fff; }
+body:not(.celos-style-dufferin) .celos-content h3.wp-block-heading:not([class*="is-divider-"]) {
+	color: #006f66; font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 700;
+}
+body:not(.celos-style-dufferin) .celos-content :is(h4, h5).wp-block-heading:not([class*="is-divider-"]) {
+	color: #333; font-family: Arial, Helvetica, sans-serif; font-weight: 700;
+}
 .celos-content h6 { margin-top: 1.25rem; }
 .celos-content p { overflow-wrap: anywhere; }
 .celos-content .wp-block-separator { clear: both; border-top-width: 1px; margin-block: 1.5rem; }
@@ -194,6 +212,8 @@ body { -webkit-text-size-adjust: 100%; }
 	color: var(--wp--preset--color--muted);
 }
 .celos-footer a { color: inherit; }
+.celos-footer .wp-block-site-title a { color: var(--wp--preset--color--muted); } /* 5.9:1 on the grey canvas */
+body.celos-front-chalkboard .celos-footer .wp-block-site-title a { color: #ffff66; }
 
 /* Search results */
 .celos-result { padding-bottom: 0.75rem; border-bottom: 1px dotted #cccccc; }
@@ -349,3 +369,20 @@ body.celos-front-chalkboard .celos-content h2.wp-block-heading:not([class*="is-d
 	font-family: inherit; font-size: 1.15rem; font-weight: 700; padding: .2rem .5rem;
 }
 body.celos-front-chalkboard .celos-tabs .wp-block-navigation__responsive-container-open { color: #fff; }
+
+/* WCAG 2.2 target size (24px minimum) for small inline links */
+.wp-block-breadcrumbs a,
+.celos-sidebar-edit a {
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
+}
+/* Stacked links (lists of links, tables of contents): keep 24px between rows */
+.celos-content li,
+.celos-box li { min-height: 24px; line-height: 1.5; padding-block: 2px; }
+
+/* Phones: the right-hand header art would crowd long site titles. */
+@media (max-width: 480px) {
+	.celos-header { background-image: none; }
+	.celos-header-inner { padding-right: 0; }
+}

@@ -1,9 +1,14 @@
 {
  "source": "cayley.ca",
- "hosts": ["cayley.ca"],
+ "hosts": [
+  "cayley.ca"
+ ],
  "title": "Cayley Family",
  "tagline": "Stories of the Cayley family",
  "timezone": "America/Toronto",
- "extra_files": ["shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"],
- "logo": "file:shared/wiki/app/pub/skins/foldersCMSbase/park_logo.gif"
+ "extra_files": [
+  "shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"
+ ],
+ "logo": "file:shared/wiki/app/pub/skins/foldersCMSbase/park_logo.gif",
+ "contact_email": "mail@cayley.ca"
 }

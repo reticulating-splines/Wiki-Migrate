@@ -58,8 +58,37 @@ function celos_is_sidebar_page( $id ) {
 function celos_description( $post ) {
 	$text = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
 	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) );
-	return wp_trim_words( $text, 30, '…' );
+	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = trim( preg_replace( '/\s*…$/u', '', $text ) );
+	if ( '' === $text ) {
+		// Pages with no text of their own (site map, lists): say what they are.
+		$site = get_bloginfo( 'name' );
+		if ( 'site-map' === $post->post_name ) {
+			return sprintf( /* translators: %s: site name */ __( 'A list of every page on %s.', 'celos' ), $site );
+		}
+		return sprintf( '%s — %s', get_the_title( $post ), $site );
+	}
+	// Search engines show about 155 characters; cut at a word boundary.
+	if ( mb_strlen( $text ) > 155 ) {
+		$text = mb_substr( $text, 0, 155 );
+		$text = preg_replace( '/[\s,;:.\-–—]+\S*$/u', '', $text ) . '…';
+	}
+	return $text;
 }
+
+/**
+ * Images with no alt attribute at all get alt="" (decorative) so screen
+ * readers don't read out the file name. Images with alt text are untouched.
+ */
+add_filter(
+	'render_block',
+	function ( $html ) {
+		if ( false === stripos( $html, '<img' ) ) {
+			return $html;
+		}
+		return preg_replace( '/<img\b(?![^>]*\balt=)/i', '<img alt=""', $html );
+	}
+);
 
 /**
  * First image in a post's content, else the site logo.
@@ -218,21 +247,26 @@ add_filter(
 );
 
 /**
- * /llms.txt — a Markdown overview of the site for language models
- * (see https://llmstxt.org): title, summary, then the sections and pages.
+ * /llms.txt and /llms-full.txt (see https://llmstxt.org).
+ *
+ * llms.txt is a short guide: title, summary, then each section with its
+ * main pages. llms-full.txt lists every page with a one-line summary.
  */
 add_action(
 	'parse_request',
 	function () {
 		$path = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-		if ( trim( substr( $path, strlen( rtrim( $base, '/' ) ) ), '/' ) !== 'llms.txt' ) {
+		$file = trim( substr( $path, strlen( rtrim( $base, '/' ) ) ), '/' );
+		if ( 'llms.txt' !== $file && 'llms-full.txt' !== $file ) {
 			return;
 		}
-		$cache = get_transient( 'celos_llms_txt' );
+		$full  = 'llms-full.txt' === $file;
+		$key   = $full ? 'celos_llms_full_txt' : 'celos_llms_txt';
+		$cache = get_transient( $key );
 		if ( false === $cache ) {
-			$cache = celos_build_llms_txt();
-			set_transient( 'celos_llms_txt', $cache, DAY_IN_SECONDS );
+			$cache = celos_build_llms_txt( $full );
+			set_transient( $key, $cache, DAY_IN_SECONDS );
 		}
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'X-Robots-Tag: noindex' );
@@ -241,14 +275,21 @@ add_action(
 	}
 );
 
-add_action( 'save_post_page', fn() => delete_transient( 'celos_llms_txt' ) );
+add_action(
+	'save_post_page',
+	function () {
+		delete_transient( 'celos_llms_txt' );
+		delete_transient( 'celos_llms_full_txt' );
+	}
+);
 
 /**
- * Build the llms.txt body.
+ * Build the llms.txt (or llms-full.txt) body.
  *
+ * @param bool $full Every page, with summaries (true) or a short guide (false).
  * @return string
  */
-function celos_build_llms_txt() {
+function celos_build_llms_txt( $full = false ) {
 	$pages = get_pages(
 		array(
 			'sort_column' => 'menu_order,post_title',
@@ -271,47 +312,73 @@ function celos_build_llms_txt() {
 		$out[] = celos_description( get_post( $front ) );
 		$out[] = '';
 	}
-	$out[] = 'This site was converted from a PmWiki site. Each page below links to its HTML version; '
-		. 'the page text is in the <main> element of each page.';
+	$out[] = sprintf(
+		'This site has %d pages, converted from a PmWiki site. Each link goes to the HTML page; the page text is in its <main> element.',
+		count( $pages )
+	);
+	if ( ! $full ) {
+		$out[] = 'Every page, with a one-line summary, is listed in ' . home_url( '/llms-full.txt' ) . '.';
+	}
 	$out[] = '';
-	$line = function ( $p ) {
-		$d = celos_description( $p );
+	$line = function ( $p, $desc = true ) {
+		$d = $desc ? celos_description( $p ) : '';
 		return '- [' . get_the_title( $p ) . '](' . get_permalink( $p ) . ')' . ( $d ? ': ' . $d : '' );
 	};
-	$limit = 2000;
-	$count = 0;
-	foreach ( $kids[0] ?? array() as $top ) {
-		if ( $top->ID === $front ) {
-			continue;
+	$count_tree = function ( $id ) use ( &$count_tree, $kids ) {
+		$n = 0;
+		foreach ( $kids[ $id ] ?? array() as $c ) {
+			$n += 1 + $count_tree( $c->ID );
 		}
-		$children = $kids[ $top->ID ] ?? array();
-		if ( ! $children ) {
+		return $n;
+	};
+	// Keep the short guide short: fewer pages per section on big sites.
+	$sections    = count( array_filter( $kids[0] ?? array(), fn( $t ) => $t->ID !== $front && ! empty( $kids[ $t->ID ] ) ) );
+	$per_section = $full ? 0 : max( 0, min( 15, intdiv( 300, max( 1, $sections ) ) - 1 ) );
+	foreach ( $kids[0] ?? array() as $top ) {
+		if ( $top->ID === $front || empty( $kids[ $top->ID ] ) ) {
 			continue;
 		}
 		$out[] = '## ' . get_the_title( $top );
 		$out[] = '';
 		$out[] = $line( $top );
-		$stack = array_reverse( $children );
-		while ( $stack && $count < $limit ) {
-			$p     = array_pop( $stack );
-			$out[] = $line( $p );
-			++$count;
-			foreach ( array_reverse( $kids[ $p->ID ] ?? array() ) as $c ) {
-				$stack[] = $c;
+		if ( $full ) {
+			$stack = array_reverse( $kids[ $top->ID ] );
+			while ( $stack ) {
+				$p     = array_pop( $stack );
+				$out[] = $line( $p );
+				foreach ( array_reverse( $kids[ $p->ID ] ?? array() ) as $c ) {
+					$stack[] = $c;
+				}
+			}
+		} else {
+			$children = $kids[ $top->ID ];
+			foreach ( array_slice( $children, 0, $per_section ) as $p ) {
+				$out[] = $line( $p, false );
+			}
+			$more = $count_tree( $top->ID ) - min( $per_section, count( $children ) );
+			if ( $more > 0 ) {
+				$out[] = sprintf( '- …and %d more pages in this section (see %s).', $more, get_permalink( $top ) );
 			}
 		}
 		$out[] = '';
 	}
-	$out[] = '## Other pages';
-	$out[] = '';
-	foreach ( $kids[0] ?? array() as $top ) {
-		if ( $top->ID !== $front && empty( $kids[ $top->ID ] ) && $count++ < $limit ) {
-			$out[] = $line( $top );
+	$others = array_filter( $kids[0] ?? array(), fn( $t ) => $t->ID !== $front && empty( $kids[ $t->ID ] ) );
+	if ( $others ) {
+		$out[] = $full ? '## Other pages' : '## Optional';
+		$out[] = '';
+		$shown = $full ? $others : array_slice( $others, 0, 40 );
+		foreach ( $shown as $t ) {
+			$out[] = $line( $t, $full );
 		}
+		if ( count( $others ) > count( $shown ) ) {
+			$out[] = sprintf( '- …and %d more pages (see %s).', count( $others ) - count( $shown ), home_url( '/llms-full.txt' ) );
+		}
+		$out[] = '';
 	}
-	$out[] = '';
-	$out[] = '## Optional';
-	$out[] = '';
+	if ( $full ) {
+		$out[] = '## Optional';
+		$out[] = '';
+	}
 	$out[] = '- [Sitemap (XML)](' . home_url( '/wp-sitemap.xml' ) . ')';
 	return html_entity_decode( implode( "\n", $out ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . "\n";
 }
