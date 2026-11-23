@@ -313,5 +313,5 @@ function celos_build_llms_txt() {
 	$out[] = '## Optional';
 	$out[] = '';
 	$out[] = '- [Sitemap (XML)](' . home_url( '/wp-sitemap.xml' ) . ')';
-	return implode( "\n", $out ) . "\n";
+	return html_entity_decode( implode( "\n", $out ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . "\n";
 }

@@ -359,7 +359,7 @@ INLINE_RE = re.compile(
   | (?P<smallo>\[--?) | (?P<smallc>--?\])
   | (?P<bigo>\[\+\+?) | (?P<bigc>\+\+?\])
   | (?P<br>\\\\\\?)
-  | (?P<style>%(?P<stylev>[a-zA-Z][\w\s=#'".-]*?|)%)
+  | (?P<style>%(?P<stylev>[a-zA-Z][\w\s=#'".:,;()-]*?|)%)
   | (?P<upload>(?:Uploads|Attach|Path|[A-Z][A-Za-z0-9]*-[A-Z][A-Za-z0-9-]*):[^\s|\]'"<>%(]+)
   | (?P<url>(?:https?|mailto):[^\s|\]'"<>%]+)
   | (?P<code>@@(?P<codev>.*?)@@)
@@ -539,10 +539,11 @@ class BlockParser:
     # Pre-process: strip things that never render
     def _prep(self, text: str) -> list[str]:
         t = text.replace("\r", "")
-        t = re.sub(r"\(:if\s+false\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S)
-        t = re.sub(r"\(:if\s+auth\s+\w+\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S)
-        t = re.sub(r"\(:if[^:]*:\)", "", t)
-        t = re.sub(r"\(:ifend:\)", "", t)
+        t = re.sub(r"\(:if\s+false\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S | re.I)
+        t = re.sub(r"\(:if\s+auth\s+\w+\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S | re.I)
+        t = re.sub(r"\(:if[^:]*:\)", "", t, flags=re.I)
+        t = re.sub(r"\(:ifend:\)", "", t, flags=re.I)
+        t = re.sub(r"^(\s*)>>[^<\n]*<<[ \t]*(?=\S)", r"\1", t, flags=re.M)  # >>style<< text
         t = re.sub(r"\(:(title|description|keywords|input|comment|noleft|noright|nogroupheader|notitle|toc|notoc|quicktoc)[^)]*?:\)", "", t)
         t = re.sub(r"\[\[<<\]\]", "\n", t)
         t = re.sub(r"\(:/?imagebox[^)\n]*?:\)", "\n", t)

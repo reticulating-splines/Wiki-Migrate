@@ -118,6 +118,8 @@ def decide_titles(pages, gtitles, cfg):
         if not title:
             title = pmwiki.spaced(p.pname)
         titles[name] = re.sub(r"\s+", " ", title).strip()[:200]
+        if name == cfg["home"] and titles[name].lower() in ("front page", "home page", "home", "main page"):
+            titles[name] = cfg.get("home_title") or cfg.get("title") or titles[name]
     for w in cfg["wikis"]:
         root = section_root(pages, w)
         if root and root in titles and w.get("title") and root != cfg["home"]:
@@ -449,6 +451,14 @@ def cmd_content(site_dir):
             gt.setdefault(pmwiki.pkey(wk, nm.split(".")[0]), m["title"])
 
     links = backlinks(site["ast"])
+    home_img = None
+    if cfg.get("home_image"):  # a banner image the old skin put above the home page text
+        hi = cfg["home_image"]
+        m = media_map.get("file:" + hi["file"].lower())
+        if m:
+            home_img = gutenberg.block("image", {"id": m["id"], "sizeSlug": "full", "linkDestination": "none", "align": "center"},
+                                       f'<figure class="wp-block-image aligncenter size-full"><img src="{gutenberg.attr(m["url"])}" '
+                                       f'alt="{gutenberg.attr(hi.get("alt", ""))}" class="wp-image-{m["id"]}"/></figure>')
     content, missing_pages, missing_media = {}, set(), set()
     for name, ast in site["ast"].items():
         R = gutenberg.Resolver(page_map, media_map, titles, gt, current=name)
@@ -489,6 +499,8 @@ def cmd_content(site_dir):
 
         S = gutenberg.Serializer(R, include_cb, pagelist_cb, gallery_cb)
         content[name] = S.blocks(ast)
+        if home_img and name == cfg["home"]:
+            content[name] = home_img + "\n\n" + content[name]
         missing_pages |= {f"{name} -> {m}" for m in R.missing_pages}
         missing_media |= R.missing_media
     # Sidebars: each wiki sidebar page becomes one boxed group.

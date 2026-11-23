@@ -149,7 +149,7 @@ def alt_text(ref: dict | None, caption: str = "") -> str:
     """Alternative text: the caption if there is one, else a readable file name
     (camera-style names like DSC_0123 say nothing, so those get none)."""
     if caption:
-        return caption[:150]
+        return re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", caption).strip()[:150]
     if not ref:
         return ""
     path = ref.get("path") or ref.get("url") or ""

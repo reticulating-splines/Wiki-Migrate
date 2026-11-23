@@ -8,7 +8,8 @@
  "timezone": "America/Toronto",
  "contact_email": "dufferinpark@gmail.com",
  "extra_files": [
-  "home/graphics/dufferin_logo.gif"
+  "home/graphics/dufferin_logo.gif",
+  "home/graphics/parkimg.gif"
  ],
  "logo": "file:home/graphics/dufferin_logo.gif",
  "front_style": "chalkboard",
@@ -265,5 +266,10 @@
    "dir": "website/wiki",
    "title": "Website"
   }
- ]
+ ],
+ "home_title": "Welcome to Dufferin Grove Park",
+ "home_image": {
+  "file": "home/graphics/parkimg.gif",
+  "alt": "Black-and-white drawing of Dufferin Grove Park: the bake oven, picnic tables, gardens, a stilt walker, the rink house, skaters, dogs and a campfire among the trees"
+ }
 }
