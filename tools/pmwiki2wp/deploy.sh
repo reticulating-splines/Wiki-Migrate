@@ -2,7 +2,8 @@
 # Push a site's local wp-env build to a server over SSH (tested with xCloud/nginx).
 #   deploy.sh <site_dir> <ssh user@host> <wordpress dir on server> <https://site.url>
 #
-# Replaces the remote database, uploads and the celos theme; keeps the remote
+# Replaces the remote database, uploads, the celos theme and the celos-admin
+# plugin, and installs Koko Analytics (its local test visits are cleared); keeps the remote
 # wp-config.php. Search engines are told to stay away (blog_public 0): turn that
 # on by hand at go-live. Old PmWiki URLs keep working: each wiki gets a small
 # wiki.php that redirects, and old upload/photo folders are symlinked to their
@@ -11,6 +12,7 @@ set -euo pipefail
 SITE="$(cd "$1" && pwd)"; SSH="$2"; DIR="$3"; URL="${4%/}"
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
 THEME="$(cd "$TOOLS/../../shared/celos" && pwd)"
+ADMIN_PLUGIN="$(cd "$TOOLS/../../shared/celos-admin" && pwd)"
 PORT=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["port"])' "$SITE/wordpress/.wp-env.json")
 LOCAL_URL="http://localhost:$PORT"
 # Wiki URL prefixes ("" for /wiki/, "oven" for /oven/wiki/ ...).
@@ -25,6 +27,7 @@ echo "Exporting the local database and uploads..."
 echo "Copying to $SSH..."
 ssh "$SSH" 'mkdir -p tmp/celos-deploy'
 rsync -az --delete "$THEME/" "$SSH:$DIR/wp-content/themes/celos/"
+rsync -az --delete --exclude tools "$ADMIN_PLUGIN/" "$SSH:$DIR/wp-content/plugins/celos-admin/"
 rsync -az --progress "$SITE/export/deploy-db.sql" "$SITE/export/deploy-uploads.tgz" "$TOOLS/wp/wiki-stub.php" "$SSH:tmp/celos-deploy/"
 
 ssh "$SSH" bash -s -- "$DIR" "$URL" "$LOCAL_URL" "$PREFIXES" <<'REMOTE'
@@ -41,6 +44,10 @@ fi
 wp search-replace "$LOCAL_URL" "$URL" --all-tables --skip-columns=guid --quiet
 wp search-replace "${LOCAL_URL#http:}" "${URL#https:}" --all-tables --skip-columns=guid --quiet
 wp option update blog_public 0 --quiet
+wp plugin is-installed koko-analytics || wp plugin install koko-analytics --quiet
+wp plugin activate celos-admin koko-analytics --quiet
+# Start the visitor counts at zero (drop local test visits).
+for t in $(wp db query "SHOW TABLES LIKE 'wp\_koko\_analytics%'" --skip-column-names); do wp db query "TRUNCATE TABLE \`$t\`"; done
 
 # Legacy URLs: /[prefix/]wiki/wiki.php -> redirect stub; /[prefix/]wiki/uploads and
 # /prefix/photos etc. -> the files' new home under wp-content/uploads.

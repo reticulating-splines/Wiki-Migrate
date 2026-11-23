@@ -16,6 +16,10 @@ c.pop("_comment", None)
 json.dump(c, open(sys.argv[2],"w"), indent=1)' "$SITE/site-config.json" "$SITE/export/site-config.json"
 python3 -I "$TOOLS/build.py" export "$SITE"
 run setup
+# Visitor counts: Koko Analytics, cookie-free, editors not counted, history kept.
+wp plugin is-installed koko-analytics >/dev/null 2>&1 || wp plugin install koko-analytics >/dev/null
+wp plugin activate koko-analytics >/dev/null
+wp option update koko_analytics_settings '{"tracking_method":"fingerprint","exclude_user_roles":["administrator","editor"],"exclude_ip_addresses":[],"prune_data_after_months":0,"default_view":"last_28_days","is_dashboard_public":0,"component_order":[]}' --format=json >/dev/null
 run media
 run pages
 python3 -I "$TOOLS/build.py" content "$SITE"
