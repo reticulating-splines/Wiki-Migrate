@@ -1,0 +1,37 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"className":"celos-shell","layout":{"type":"default"}} -->
+<div class="wp-block-group celos-shell"><!-- wp:group {"tagName":"main","className":"celos-main","layout":{"type":"default"}} -->
+<main class="wp-block-group celos-main"><!-- wp:query-title {"type":"archive","level":1,"className":"celos-page-title"} /-->
+
+<!-- wp:query {"queryId":1,"query":{"perPage":20,"pages":0,"offset":0,"postType":"post","inherit":true}} -->
+<div class="wp-block-query"><!-- wp:post-template -->
+<!-- wp:group {"className":"celos-result","layout":{"type":"default"}} -->
+<div class="wp-block-group celos-result"><!-- wp:post-title {"level":3,"isLink":true} /-->
+
+<!-- wp:post-excerpt {"excerptLength":40} /--></div>
+<!-- /wp:group -->
+<!-- /wp:post-template -->
+
+<!-- wp:query-pagination -->
+<!-- wp:query-pagination-previous /-->
+
+<!-- wp:query-pagination-numbers /-->
+
+<!-- wp:query-pagination-next /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Nothing found. Try a different search.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"sidebar-left","tagName":"aside","className":"celos-left"} /-->
+
+<!-- wp:template-part {"slug":"sidebar-right","tagName":"aside","className":"celos-right"} /--></div>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

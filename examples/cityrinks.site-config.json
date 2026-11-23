@@ -1,0 +1,12 @@
+{
+ "source": "cityrinks.ca",
+ "hosts": ["cityrinks.ca"],
+ "title": "City Rinks Toronto",
+ "tagline": "The unofficial website of Toronto's outdoor skating rinks",
+ "timezone": "America/Toronto",
+ "contact_email": "mail@cityrinks.ca",
+ "intermap_files": ["wiki/wiki.d/Site.InterMap"],
+ "static_files": true,
+ "sidebar_left_pages": ["Site.SiteSidebar"],
+ "sidebar_right_pages": ["Site.InfoSidebar"]
+}

@@ -1,0 +1,252 @@
+/* CELOS theme — layout and the PmWiki "FoldersCMS" look, rebuilt for small screens. */
+
+:root {
+	--celos-border: 5px solid var(--wp--preset--color--primary);
+	--celos-radius: 4px;
+	--celos-gap: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+body { -webkit-text-size-adjust: 100%; }
+
+/* ---------- Header ---------- */
+.celos-header {
+	max-width: var(--wp--style--global--wide-size);
+	margin: var(--celos-gap) auto 0;
+	background: var(--wp--preset--color--base) var(--celos-header-art, url(garden_bg.jpg)) no-repeat right 0.5rem top 0.5rem;
+	background-size: auto min(84px, 100%);
+	border: var(--celos-border);
+	padding: 0.75rem 1rem 0;
+}
+.celos-header-inner { gap: 1rem; min-height: 84px; padding-right: 180px; }
+.celos-header .celos-logo img { width: clamp(72px, 14vw, 120px); height: auto; }
+.celos-site-title { margin: 0; flex: 1; text-align: center; line-height: 1.15; }
+
+/* Tabs */
+.celos-tabs { margin-top: 0.5rem; }
+.celos-tabs .wp-block-navigation__container { gap: 0.375rem; align-items: flex-end; }
+.celos-tabs .wp-block-navigation-item__content {
+	display: block;
+	padding: 0.35rem 0.85rem;
+	border: 1px solid var(--wp--preset--color--primary-dark);
+	border-bottom: 0;
+	border-radius: var(--celos-radius) var(--celos-radius) 0 0;
+	background: linear-gradient(#f3f8f0, #dbe9d7);
+	color: #444;
+	font-weight: 700;
+	text-decoration: none;
+}
+.celos-tabs .wp-block-navigation-item__content:hover { background: var(--wp--preset--color--primary-light); }
+.celos-tabs .current-menu-item > .wp-block-navigation-item__content,
+.celos-tabs .wp-block-navigation-item__content[aria-current] {
+	background: var(--wp--preset--color--primary-dark);
+	color: #fff;
+}
+
+/* ---------- Three-column shell ---------- */
+.celos-shell {
+	max-width: var(--wp--style--global--wide-size);
+	margin: 0 auto;
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr) 210px;
+	grid-template-areas: "left main right";
+	gap: var(--celos-gap);
+	padding-top: var(--celos-gap);
+	align-items: start;
+}
+.celos-shell > * { margin-block-start: 0 !important; }
+.celos-main { grid-area: main; min-width: 0; background: var(--wp--preset--color--base); border: 1px solid #d0d0d0; padding: 1rem clamp(0.875rem, 2.5vw, 1.75rem) 2rem; }
+.celos-left { grid-area: left; }
+.celos-right { grid-area: right; }
+.celos-main--wide { max-width: var(--wp--style--global--wide-size); margin: var(--celos-gap) auto 0; }
+
+@media (max-width: 1100px) {
+	.celos-shell { grid-template-columns: 200px minmax(0, 1fr); grid-template-areas: "left main" "left right"; }
+	.celos-right { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--celos-gap); }
+	.celos-right > * { margin: 0 !important; }
+}
+@media (max-width: 781px) {
+	.celos-header { margin-top: 0; border-width: 0 0 5px; background-size: 110px auto; }
+	.celos-header-inner { padding-right: 90px; min-height: 64px; }
+	.celos-site-title { text-align: left; font-size: 1.5rem !important; }
+	.celos-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "right" "left"; padding-top: 0.75rem; }
+	.celos-main { border-width: 1px 0; }
+	.celos-tabs { margin: 0.25rem 0 0.5rem; justify-content: flex-end; }
+}
+
+/* ---------- Sidebar boxes ---------- */
+.celos-box {
+	background: var(--wp--preset--color--primary-wash);
+	border: 1px solid #b9d3b9;
+	padding: 0 0 0.5rem;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.35;
+}
+.celos-box + .celos-box, .celos-box + .wp-block-celos-section-pages, .wp-block-celos-section-pages + .celos-box { margin-top: var(--celos-gap) !important; }
+.celos-box > * { margin-inline: 0.625rem; }
+.celos-box .celos-box-title, .celos-box-title {
+	margin: 0 0 0.5rem !important;
+	padding: 0.35rem 0.625rem;
+	background: var(--wp--preset--color--primary-dark);
+	color: #fff;
+	font-weight: 700;
+}
+.celos-box ul { list-style: none; margin: 0 0.625rem; padding: 0; }
+.celos-box li { margin: 0; padding: 0.2rem 0; border-bottom: 1px dotted #c9dcc9; }
+.celos-box li:last-child { border-bottom: 0; }
+.celos-box li.is-nested { padding-left: 0.75rem; }
+.celos-box li.is-section-root > a { font-weight: 700; }
+.celos-box a[aria-current], .celos-box .current-menu-item > a { font-weight: 700; color: var(--wp--preset--color--contrast); text-decoration: none; }
+.celos-box img { max-width: 100%; height: auto; }
+
+/* Folder navigation (vertical core/navigation inside a sidebar box) */
+.celos-folders.wp-block-navigation { display: block; }
+.celos-folders .wp-block-navigation__container { display: block; }
+.celos-folders .wp-block-navigation-item { display: block; padding: 0.2rem 0; border-bottom: 1px dotted #c9dcc9; }
+.celos-folders .wp-block-navigation-item__content { padding: 0; }
+.celos-folders .wp-block-navigation__submenu-icon { display: none; }
+.celos-folders .wp-block-navigation__submenu-container {
+	position: static !important; visibility: visible !important; opacity: 1 !important; width: auto !important; height: auto !important;
+	min-width: 0 !important; border: 0 !important; background: transparent !important; padding: 0.15rem 0 0 0.75rem !important;
+	display: none !important;
+}
+.celos-folders .current-menu-ancestor > .wp-block-navigation__submenu-container,
+.celos-folders .current-menu-item > .wp-block-navigation__submenu-container { display: block !important; }
+.celos-folders .wp-block-navigation__submenu-container .wp-block-navigation-item { border: 0; padding: 0.1rem 0; }
+.celos-folders .has-child > .wp-block-navigation-item__content::after { content: " +"; color: var(--wp--preset--color--muted); }
+.celos-folders .has-child.current-menu-ancestor > .wp-block-navigation-item__content::after,
+.celos-folders .has-child.current-menu-item > .wp-block-navigation-item__content::after { content: ""; }
+
+.celos-right .wp-block-search__inside-wrapper { border: 1px solid #b9d3b9; background: #fff; }
+.celos-right .wp-block-search__input { border: 0; font-size: 0.9375rem; min-width: 0; }
+
+/* ---------- Page content ---------- */
+.wp-block-breadcrumbs { margin: 0 0 0.5rem; color: var(--wp--preset--color--muted); }
+.celos-page-title {
+	margin: 0 0 1rem;
+	padding: 0.35rem 0.6rem;
+	background: var(--wp--preset--color--primary-dark);
+	border-top: 5px solid var(--wp--preset--color--earth);
+	color: #fff;
+}
+.celos-content > * + * { margin-block-start: 0.9rem; }
+.celos-content h2, .celos-include h2 {
+	clear: both;
+	margin-top: 1.75rem;
+	padding: 0.2rem 0.5rem;
+	border-top: 3px solid #aaaaaa;
+	background: #eeeeee;
+}
+.celos-content h3 { margin-top: 1.5rem; }
+.celos-content h6 { margin-top: 1.25rem; }
+.celos-content p { overflow-wrap: anywhere; }
+.celos-content .wp-block-separator { clear: both; border-top-width: 1px; margin-block: 1.5rem; }
+
+/* Images: the archive's photos are small; float them on wide screens, centre them on phones. */
+.celos-content .wp-block-image img { height: auto; max-width: 100%; }
+.celos-content .wp-block-image.alignright, .celos-content .wp-block-image.alignleft,
+.celos-content .wp-block-image.is-style-frame {
+	background: var(--wp--preset--color--paper);
+	border: 1px solid #cccccc;
+	padding: 4px;
+	max-width: min(50%, 360px);
+}
+.celos-content .wp-block-image.alignright { float: right; margin: 0.25rem 0 0.75rem 1.25rem; }
+.celos-content .wp-block-image.alignleft { float: left; margin: 0.25rem 1.25rem 0.75rem 0; }
+.celos-content .wp-block-image figcaption { margin: 0.25rem 0 0; text-align: center; }
+@media (max-width: 600px) {
+	.celos-content .wp-block-image.alignright, .celos-content .wp-block-image.alignleft {
+		float: none; margin: 1rem auto; max-width: 100%; width: fit-content;
+	}
+}
+
+/* Boxes carried over from the wiki */
+.is-style-letter, .is-style-announce, .is-style-document {
+	clear: both;
+	padding: 0.75rem 1rem;
+	border: 1px solid #bbbbbb;
+	font-size: 0.96em;
+}
+.is-style-letter { background: #fbf8f1; border-left: 4px solid var(--wp--preset--color--earth); font-family: var(--wp--preset--font-family--serif); }
+.is-style-announce { border-width: 3px; background: linear-gradient(#f3f8e6, #ffffff 4rem); }
+.is-style-document { border-style: dashed; }
+.is-style-letter > :first-child, .is-style-announce > :first-child, .is-style-document > :first-child { margin-top: 0; }
+
+/* Tabs (core/tabs) */
+.celos-content .wp-block-tabs { clear: both; margin-top: 1.5rem; }
+.wp-block-tab-list { gap: 0.25rem; flex-wrap: wrap; border-bottom: 2px solid var(--wp--preset--color--primary); }
+.wp-block-tab-list button[role="tab"] {
+	padding: 0.4rem 0.8rem; border: 1px solid #bbbbbb; border-bottom: 0; border-radius: var(--celos-radius) var(--celos-radius) 0 0;
+	background: #eeeeee; color: #333; font: inherit; font-weight: 700; cursor: pointer;
+}
+.wp-block-tab-list button[role="tab"][aria-selected="true"] { background: var(--wp--preset--color--primary-dark); border-color: var(--wp--preset--color--primary-dark); color: #fff; }
+.wp-block-tab-panel { padding: 1rem 0 0; }
+.wp-block-tab-panel::after, .celos-include::after { content: ""; display: block; clear: both; }
+
+/* Old wiki tables -> columns */
+.celos-content .wp-block-columns { clear: both; gap: 1rem; }
+
+/* Footer */
+.celos-footer {
+	max-width: var(--wp--style--global--wide-size);
+	margin: var(--celos-gap) auto;
+	padding: 0.75rem 1rem;
+	border-top: 3px solid var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--muted);
+}
+.celos-footer a { color: inherit; }
+
+/* Search results */
+.celos-result { padding-bottom: 0.75rem; border-bottom: 1px dotted #cccccc; }
+.celos-result h3 { margin: 0.75rem 0 0.25rem; }
+
+/* "Content last modified" line under each page, as on the wiki. */
+.celos-modified { margin-top: 2rem; padding-top: .5rem; border-top: 1px solid var(--wp--preset--color--muted, #ccc); color: #666; font-style: italic; }
+.celos-see-also { font-size: var(--wp--preset--font-size--x-small, .8rem); font-style: italic; padding: 0 .5rem; }
+
+/* Sidebar boxes inside page content (PmWiki sidebar-left/right-narrow/medium/wide). */
+.is-style-sidebar-left, .is-style-sidebar-right {
+	border: 1px solid #ccc; background: #fffff2; font-size: .9em;
+	padding: .5rem .75rem; margin-bottom: .75rem; width: 225px; max-width: 45%;
+}
+.is-style-sidebar-left { float: left; margin-right: 1rem; }
+.is-style-sidebar-right { float: right; margin-left: 1rem; }
+.is-style-sidebar-left.is-narrow, .is-style-sidebar-right.is-narrow { width: 160px; }
+.is-style-sidebar-left.is-wide, .is-style-sidebar-right.is-wide { width: 300px; }
+.is-style-sidebar-left > *:first-child, .is-style-sidebar-right > *:first-child { margin-top: 0; }
+
+/* Crossbars: full-width bands that contain their floats. */
+.is-style-crossbar {
+	display: flow-root; clear: both; border-style: solid; border-width: 4px 0;
+	border-color: #ccc000 #ccc; background: #ffffcf; padding: .5rem .75rem; margin-bottom: 1rem;
+}
+.is-style-crossbar.is-mid { border-color: #bf7878; background: #fff2f2; }
+.is-style-crossbar.is-low { border-color: #888; background: #eee; }
+
+@media (max-width: 600px) {
+	.is-style-sidebar-left, .is-style-sidebar-right { float: none; width: auto; max-width: none; margin: 0 0 1rem; }
+}
+
+/* Wiki tables. */
+.celos-content .wp-block-table table { border-collapse: collapse; }
+.celos-content .wp-block-table td, .celos-content .wp-block-table th { border: 1px solid #ccc; padding: .25rem .5rem; }
+.celos-content .wp-block-table { overflow-x: auto; }
+
+/* Accessibility: a clearly visible keyboard focus ring everywhere. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 3px solid #1d4fb8; outline-offset: 2px; border-radius: 2px;
+}
+.skip-link.screen-reader-text:focus { background: #fff; color: #1d4fb8; padding: .75rem 1rem; z-index: 100000; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Sidebar box titles are real h2 headings (for screen-reader navigation) styled as bars. */
+h2.celos-box-title { font-family: inherit; font-size: var(--wp--preset--font-size--small, .9rem); line-height: 1.4; letter-spacing: 0; border: 0; }
+.celos-sidebar-edit { font-size: .8rem; margin: .25rem .5rem 0; }
+.celos-modified-label { font-style: italic; }
+
+/* Dufferin Grove "chalkboard" home page: dark green board behind white panels. */
+body.celos-front-chalkboard { background: #336600; }
+body.celos-front-chalkboard .celos-header,
+body.celos-front-chalkboard .wp-site-blocks > header .wp-block-group:first-child { border-color: #1f3d00; }
+body.celos-front-chalkboard .celos-page-title { background: #1f3d00; border-top-color: #9fff9f; }
+body.celos-front-chalkboard .celos-box-title { background: #1f3d00; }
+body.celos-front-chalkboard footer, body.celos-front-chalkboard footer a { color: #fff; }

@@ -1,0 +1,269 @@
+{
+ "source": "dufferinpark.ca",
+ "hosts": [
+  "dufferinpark.ca"
+ ],
+ "title": "Dufferin Grove Park News",
+ "tagline": "The unofficial website of Dufferin Grove Park, Toronto",
+ "timezone": "America/Toronto",
+ "contact_email": "dufferinpark@gmail.com",
+ "extra_files": [
+  "home/graphics/dufferin_logo.gif"
+ ],
+ "logo": "file:home/graphics/dufferin_logo.gif",
+ "front_style": "chalkboard",
+ "intermap_files": [
+  "common/wiki/local/farmmap.txt",
+  "common/wiki/shared.d/Site.InterMap"
+ ],
+ "static_files": true,
+ "page_sidebars": true,
+ "folders_title": "Departments",
+ "folders": [
+  {
+   "page": "newsletter:Newsletter.FrontPage",
+   "label": "Newsletter"
+  },
+  {
+   "page": "editor:Editor.FrontPage",
+   "label": "Editor"
+  },
+  {
+   "page": "aboutus:AboutUs.FrontPage",
+   "label": "About Us & the Park"
+  },
+  {
+   "page": "police:Police.FrontPage",
+   "label": "Police & Safety"
+  },
+  {
+   "page": "maintenance:Maintenance.FrontPage",
+   "label": "Maintenance"
+  },
+  {
+   "page": "problems:Problems.FrontPage",
+   "label": "Problems & Follow-up"
+  },
+  {
+   "page": "arts:ArtsInThePark.FrontPage",
+   "label": "Arts in the Park"
+  },
+  {
+   "page": "oven:BakeOvensAndFood.FrontPage",
+   "label": "Bake Ovens & Food"
+  },
+  {
+   "page": "campfires:Campfires.FrontPage",
+   "label": "Campfires"
+  },
+  {
+   "page": "cobcourtyard:CobInThePark.FrontPage",
+   "label": "Cob Courtyard"
+  },
+  {
+   "page": "dogs:Dogs.FrontPage",
+   "label": "Dogs"
+  },
+  {
+   "page": "market:Market.FrontPage",
+   "label": "Farmers' Market"
+  },
+  {
+   "page": "gardens:Gardens.FrontPage",
+   "label": "Park Gardens"
+  },
+  {
+   "page": "picnics:PicnicsAndPermits.FrontPage",
+   "label": "Picnics & Permits"
+  },
+  {
+   "page": "play:Playground.FrontPage",
+   "label": "Playground"
+  },
+  {
+   "page": "skating:Skating.FrontPage",
+   "label": "Skating"
+  },
+  {
+   "page": "sports:Sports.FrontPage",
+   "label": "Sports"
+  },
+  {
+   "page": "neighbourhood:Neighbourhood.FrontPage",
+   "label": "Neighbourhood"
+  },
+  {
+   "page": "cookingfire:CookingFire.FrontPage",
+   "label": "Cooking Fire Theatre Festival"
+  },
+  {
+   "page": "research:CELOS.FrontPage",
+   "label": "Research (CELOS)"
+  },
+  {
+   "page": "faq:FAQ.FrontPage",
+   "label": "Frequently Asked Questions"
+  }
+ ],
+ "tabs": [
+  {
+   "page": "home:Home.FrontPage",
+   "label": "Home"
+  },
+  {
+   "page": "newsletter:Newsletter.FrontPage",
+   "label": "Newsletter"
+  },
+  {
+   "page": "aboutus:AboutUs.FrontPage",
+   "label": "About Us"
+  },
+  {
+   "page": "market:Market.FrontPage",
+   "label": "Farmers' Market"
+  },
+  {
+   "page": "skating:Skating.FrontPage",
+   "label": "Skating"
+  },
+  {
+   "page": "neighbourhood:Neighbourhood.FrontPage",
+   "label": "Neighbourhood"
+  }
+ ],
+ "wikis": [
+  {
+   "prefix": "home",
+   "dir": "home/wiki",
+   "title": "Home"
+  },
+  {
+   "prefix": "newsletter",
+   "dir": "newsletter/wiki",
+   "title": "Newsletter"
+  },
+  {
+   "prefix": "editor",
+   "dir": "editor/wiki",
+   "title": "Editor"
+  },
+  {
+   "prefix": "aboutus",
+   "dir": "aboutus/wiki",
+   "title": "About Us & the Park",
+   "slug": "about-us"
+  },
+  {
+   "prefix": "police",
+   "dir": "police/wiki",
+   "title": "Police & Safety",
+   "slug": "police-and-safety"
+  },
+  {
+   "prefix": "maintenance",
+   "dir": "maintenance/wiki",
+   "title": "Maintenance"
+  },
+  {
+   "prefix": "problems",
+   "dir": "problems/wiki",
+   "title": "Problems & Follow-up",
+   "slug": "problems"
+  },
+  {
+   "prefix": "arts",
+   "dir": "arts/wiki",
+   "title": "Arts in the Park",
+   "slug": "arts-in-the-park"
+  },
+  {
+   "prefix": "oven",
+   "dir": "oven/wiki",
+   "title": "Bake Ovens & Food",
+   "slug": "bake-ovens-and-food"
+  },
+  {
+   "prefix": "campfires",
+   "dir": "campfires/wiki",
+   "title": "Campfires"
+  },
+  {
+   "prefix": "cobcourtyard",
+   "dir": "cobcourtyard/wiki",
+   "title": "Cob Courtyard",
+   "slug": "cob-courtyard"
+  },
+  {
+   "prefix": "dogs",
+   "dir": "dogs/wiki",
+   "title": "Dogs"
+  },
+  {
+   "prefix": "market",
+   "dir": "market/wiki",
+   "title": "Farmers' Market",
+   "slug": "farmers-market"
+  },
+  {
+   "prefix": "gardens",
+   "dir": "gardens/wiki",
+   "title": "Park Gardens",
+   "slug": "park-gardens"
+  },
+  {
+   "prefix": "picnics",
+   "dir": "picnics/wiki",
+   "title": "Picnics & Permits",
+   "slug": "picnics-and-permits"
+  },
+  {
+   "prefix": "play",
+   "dir": "play/wiki",
+   "title": "Playground",
+   "slug": "playground"
+  },
+  {
+   "prefix": "skating",
+   "dir": "skating/wiki",
+   "title": "Skating"
+  },
+  {
+   "prefix": "sports",
+   "dir": "sports/wiki",
+   "title": "Sports"
+  },
+  {
+   "prefix": "neighbourhood",
+   "dir": "neighbourhood/wiki",
+   "title": "Neighbourhood"
+  },
+  {
+   "prefix": "cookingfire",
+   "dir": "cookingfire/wiki",
+   "title": "Cooking Fire Theatre Festival",
+   "slug": "cooking-fire"
+  },
+  {
+   "prefix": "research",
+   "dir": "research/wiki",
+   "title": "Research (CELOS)",
+   "slug": "research"
+  },
+  {
+   "prefix": "faq",
+   "dir": "faq/wiki",
+   "title": "Frequently Asked Questions",
+   "slug": "faq"
+  },
+  {
+   "prefix": "staff",
+   "dir": "staff/wiki",
+   "title": "Staff"
+  },
+  {
+   "prefix": "website",
+   "dir": "website/wiki",
+   "title": "Website"
+  }
+ ]
+}

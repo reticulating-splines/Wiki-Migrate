@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "celos/include-page",
+	"title": "Include page",
+	"category": "widgets",
+	"icon": "admin-page",
+	"description": "Shows the content of another page here, kept in sync. (Replaces PmWiki's includepage.)",
+	"keywords": [ "include", "embed", "page" ],
+	"textdomain": "celos",
+	"attributes": { "pageId": { "type": "number" }, "showTitle": { "type": "boolean", "default": false } },
+	"supports": { "html": false, "align": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

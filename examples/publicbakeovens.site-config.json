@@ -1,0 +1,36 @@
+{
+ "source": "publicbakeovens.ca",
+ "hosts": [
+  "publicbakeovens.ca"
+ ],
+ "contact_email": "mail@publicbakeovens.ca",
+ "title": "Public Bake Ovens",
+ "tagline": "Community bake ovens and cooking fires in Toronto's parks",
+ "timezone": "America/Toronto",
+ "logo": "PublicBakeovens/oven_logo.gif",
+ "extra_media": [
+  "PublicBakeovens/oven_logo.gif",
+  "PublicBakeovens/cooking_fire_WEB_sm.jpg",
+  "PublicBakeovens/cooking_fire_WEB.pdf"
+ ],
+ "folders_title": "Folders",
+ "tabs": [
+  {
+   "page": "PublicBakeovens.FrontPage",
+   "label": "Home"
+  },
+  {
+   "page": "Regulation.FrontPage",
+   "label": "Regulation"
+  },
+  {
+   "page": "Links.FrontPage",
+   "label": "Links"
+  },
+  {
+   "page": "Media.FrontPage",
+   "label": "Media"
+  }
+ ],
+ "sidebar_right": "<!-- wp:group {\"className\":\"celos-box\",\"layout\":{\"type\":\"default\"}} -->\n<div class=\"wp-block-group celos-box\"><!-- wp:heading {\"className\":\"celos-box-title\"} -->\n<h2 class=\"wp-block-heading celos-box-title\">Contact</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><a href=\"mailto:mail@publicbakeovens.ca\">mail@publicbakeovens.ca</a></p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->\n\n<!-- wp:group {\"className\":\"celos-box\",\"layout\":{\"type\":\"default\"}} -->\n<div class=\"wp-block-group celos-box\"><!-- wp:heading {\"className\":\"celos-box-title\"} -->\n<h2 class=\"wp-block-heading celos-box-title\">Search</h2>\n<!-- /wp:heading -->\n\n<!-- wp:search {\"label\":\"Search\",\"showLabel\":false,\"placeholder\":\"Search this site\",\"buttonText\":\"Search\",\"buttonUseIcon\":true} /--></div>\n<!-- /wp:group -->\n\n<!-- wp:group {\"className\":\"celos-box\",\"layout\":{\"type\":\"default\"}} -->\n<div class=\"wp-block-group celos-box\"><!-- wp:heading {\"className\":\"celos-box-title\"} -->\n<h2 class=\"wp-block-heading celos-box-title\">The booklet</h2>\n<!-- /wp:heading -->\n\n<!-- wp:image {\"id\":{{media-id:PublicBakeovens/cooking_fire_WEB_sm.jpg}},\"sizeSlug\":\"full\",\"linkDestination\":\"custom\"} -->\n<figure class=\"wp-block-image size-full\"><a href=\"{{media:PublicBakeovens/cooking_fire_WEB.pdf}}\"><img src=\"{{media:PublicBakeovens/cooking_fire_WEB_sm.jpg}}\" alt=\"Cover of the booklet Cooking with Fire in Public Parks\" class=\"wp-image-{{media-id:PublicBakeovens/cooking_fire_WEB_sm.jpg}}\"/></a></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p><a href=\"{{media:PublicBakeovens/cooking_fire_WEB.pdf}}\">Cooking with Fire in Public Parks</a> (PDF)</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->"
+}

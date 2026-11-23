@@ -1,0 +1,162 @@
+<?php
+/**
+ * CELOS block theme.
+ *
+ * @package celos
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/inc/discovery.php';
+
+add_action(
+	'after_setup_theme',
+	function () {
+		add_theme_support( 'editor-styles' );
+		add_editor_style( 'assets/celos.css' );
+		add_theme_support( 'custom-logo' );
+	}
+);
+
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$ver = wp_get_theme()->get( 'Version' );
+		wp_enqueue_style( 'celos', get_theme_file_uri( 'assets/celos.css' ), array(), $ver . '.' . filemtime( get_theme_file_path( 'assets/celos.css' ) ) );
+		$art = (int) get_option( 'celos_header_art' );
+		if ( $art && wp_get_attachment_url( $art ) ) {
+			wp_add_inline_style( 'celos', sprintf( ':root{--celos-header-art:url(%s);}', esc_url( wp_get_attachment_url( $art ) ) ) );
+		}
+	}
+);
+
+/**
+ * Per-site look: the `celos_style` option adds a body class (e.g. "celos-style-chalkboard").
+ */
+add_filter(
+	'body_class',
+	function ( $classes ) {
+		$style = sanitize_html_class( (string) get_option( 'celos_style' ) );
+		if ( $style ) {
+			$classes[] = 'celos-style-' . $style;
+		}
+		$front = sanitize_html_class( (string) get_option( 'celos_front_style' ) );
+		if ( $front && is_front_page() ) {
+			$classes[] = 'celos-front-' . $front;
+		}
+		return $classes;
+	}
+);
+
+/**
+ * Box styles carried over from the PmWiki skin, offered in the editor's Styles panel for Group blocks.
+ */
+add_action(
+	'init',
+	function () {
+		register_block_style( 'core/group', array( 'name' => 'letter', 'label' => __( 'Letter', 'celos' ) ) );
+		register_block_style( 'core/group', array( 'name' => 'announce', 'label' => __( 'Announcement', 'celos' ) ) );
+		register_block_style( 'core/group', array( 'name' => 'document', 'label' => __( 'Document', 'celos' ) ) );
+		register_block_style( 'core/image', array( 'name' => 'frame', 'label' => __( 'Framed', 'celos' ) ) );
+		register_block_style( 'core/group', array( 'name' => 'crossbar', 'label' => __( 'Crossbar (band)', 'celos' ) ) );
+		register_block_style( 'core/group', array( 'name' => 'sidebar-right', 'label' => __( 'Side box, right', 'celos' ) ) );
+		register_block_style( 'core/group', array( 'name' => 'sidebar-left', 'label' => __( 'Side box, left', 'celos' ) ) );
+
+		register_block_type( __DIR__ . '/blocks/include-page' );
+		register_block_type( __DIR__ . '/blocks/section-pages' );
+		register_block_type( __DIR__ . '/blocks/page-sidebar' );
+	}
+);
+
+/**
+ * Old PmWiki URLs (wiki.php?n=Group.Page, /wiki/uploads/...) -> new permalinks.
+ * The map is written by the migration into the `celos_legacy_redirects` option.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! is_404() && ! isset( $_GET['n'] ) && ! isset( $_GET['pagename'] ) ) {
+			return;
+		}
+		$target = celos_legacy_target( $_SERVER['REQUEST_URI'] ?? '' );
+		if ( $target ) {
+			wp_safe_redirect( $target, 301, 'CELOS legacy' );
+			exit;
+		}
+	},
+	1
+);
+
+/**
+ * Look up a legacy PmWiki request in the redirect map.
+ *
+ * @param string $uri Request URI.
+ * @return string|null Absolute URL to redirect to.
+ */
+function celos_legacy_target( $uri ) {
+	$map = get_option( 'celos_legacy_redirects' );
+	if ( ! is_array( $map ) ) {
+		return null;
+	}
+	$parts = wp_parse_url( $uri );
+	$path  = rawurldecode( $parts['path'] ?? '' );
+	parse_str( $parts['query'] ?? '', $q );
+	$wikis = $map['wikis'] ?? array( '' => 'Main' );
+
+	if ( ! preg_match( '#^/(?:([\w/-]+?)/)?wiki(/.*)?$#i', $path, $m ) ) {
+		return isset( $q['n'] ) ? celos_legacy_page( $map, '', $q['n'], $wikis ) : null;
+	}
+	$prefix = strtolower( $m[1] ?? '' );
+	$rest   = $m[2] ?? '';
+	if ( ! array_key_exists( $prefix, $wikis ) ) {
+		return null;
+	}
+	if ( preg_match( '#^/uploads/(.+)$#i', $rest, $u ) ) {
+		$key = 'upload:' . strtolower( ( $prefix ? $prefix . '/' : '' ) . $u[1] );
+		return $map['media'][ $key ] ?? null;
+	}
+	if ( preg_match( '#^/wiki\.php/(.+)$#i', $rest, $pi ) ) {
+		return celos_legacy_page( $map, $prefix, $pi[1], $wikis );
+	}
+	if ( '' === $rest || '/' === $rest || preg_match( '#^/wiki\.php$#i', $rest ) ) {
+		$n = $q['n'] ?? $q['pagename'] ?? '';
+		return celos_legacy_page( $map, $prefix, $n, $wikis );
+	}
+	return null;
+}
+
+/**
+ * Resolve one PmWiki page name within a wiki to its new URL.
+ *
+ * @param array  $map    Redirect map.
+ * @param string $prefix Wiki prefix ('' for /wiki/).
+ * @param string $name   Group.Page, Group/Page, Group or ''.
+ * @param array  $wikis  prefix => default group.
+ * @return string|null
+ */
+function celos_legacy_page( $map, $prefix, $name, $wikis ) {
+	$pre  = $prefix ? $prefix . ':' : '';
+	$dg   = strtolower( $wikis[ $prefix ] ?? 'Main' );
+	$name = strtolower( trim( str_replace( '/', '.', (string) $name ), '. ' ) );
+	if ( '' === $name ) {
+		return $map['pages'][ $pre . $dg . '.frontpage' ] ?? home_url( '/' );
+	}
+	if ( false === strpos( $name, '.' ) ) {
+		$try = array( $pre . $name . '.frontpage', $pre . $name . '.homepage', $pre . $dg . '.' . $name );
+	} else {
+		$try = array( $pre . $name );
+	}
+	foreach ( $try as $k ) {
+		if ( isset( $map['pages'][ $k ] ) ) {
+			return $map['pages'][ $k ];
+		}
+	}
+	// Unknown page in a known group: the group's landing page, else the wiki's.
+	$group = strtok( $name, '.' );
+	foreach ( array( $pre . $group . '.frontpage', $pre . $group . '.homepage', $pre . $dg . '.frontpage' ) as $k ) {
+		if ( isset( $map['pages'][ $k ] ) ) {
+			return $map['pages'][ $k ];
+		}
+	}
+	return null;
+}

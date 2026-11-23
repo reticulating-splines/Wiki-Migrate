@@ -1,0 +1,12 @@
+# Allowlist: only the reusable tools, theme and examples are tracked.
+# Site folders hold full PmWiki backups (with old passwords) and must never be committed.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/tools/
+!/shared/
+!/examples/
+__pycache__/
+*.pyc
+.DS_Store

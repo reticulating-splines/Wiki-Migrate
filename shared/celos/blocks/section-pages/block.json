@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "celos/section-pages",
+	"title": "Pages in this section",
+	"category": "theme",
+	"icon": "index-card",
+	"description": "Lists the pages in the current section (the top-level page and everything under it). Replaces PmWiki's 'Folder contents' box.",
+	"textdomain": "celos",
+	"attributes": { "heading": { "type": "string", "default": "Folder contents" } },
+	"usesContext": [ "postId", "postType" ],
+	"supports": { "html": false, "color": { "background": true, "text": true, "link": true }, "spacing": { "padding": true } },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

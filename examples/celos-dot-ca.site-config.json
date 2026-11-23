@@ -1,0 +1,92 @@
+{
+ "source": "celos.ca",
+ "hosts": [
+  "celos.ca"
+ ],
+ "title": "CELOS",
+ "tagline": "Centre for Local Research into Public Space",
+ "timezone": "America/Toronto",
+ "contact_email": "mail@celos.ca",
+ "extra_files": [
+  "shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"
+ ],
+ "logo": "file:shared/wiki/app/pub/skins/foldersCMSbase/park_logo.gif",
+ "wikis": [
+  {
+   "prefix": "",
+   "dir": "wiki"
+  },
+  {
+   "prefix": "archivedsites/bishoptutugarden",
+   "dir": "archivedsites/bishoptutugarden/wiki",
+   "title": "Bishop Tutu Garden",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/campbellpark",
+   "dir": "archivedsites/campbellpark/wiki",
+   "title": "Campbell Park",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/crombiepark",
+   "dir": "archivedsites/crombiepark/wiki",
+   "title": "Crombie Park",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/greenwood",
+   "dir": "archivedsites/greenwood/wiki",
+   "title": "Greenwood Park",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/hpra",
+   "dir": "archivedsites/hpra/wiki",
+   "title": "Heydon Park Residents Association",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/lerettemanor",
+   "dir": "archivedsites/lerettemanor/wiki",
+   "title": "Lerette Manor",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/macgregorpark",
+   "dir": "archivedsites/macgregorpark/wiki",
+   "title": "MacGregor Park",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/tibaldiparkette",
+   "dir": "archivedsites/tibaldiparkette/wiki",
+   "title": "Susan Tibaldi Parkette",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/tpwomenscomm",
+   "dir": "archivedsites/tpwomenscomm/wiki",
+   "title": "Thorncliffe Park Womens Committee",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/trillium",
+   "dir": "archivedsites/trillium/wiki",
+   "title": "CELOS Trillium Project 2007-2008",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/wallaceemerson",
+   "dir": "archivedsites/wallaceemerson/wiki",
+   "title": "Wallace Emerson",
+   "parent": "ArchivedSites.FrontPage"
+  },
+  {
+   "prefix": "archivedsites/webhosting",
+   "dir": "archivedsites/webhosting/wiki",
+   "title": "Bechmann Webhosting",
+   "parent": "ArchivedSites.FrontPage"
+  }
+ ]
+}
