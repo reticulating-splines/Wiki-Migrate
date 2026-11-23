@@ -57,20 +57,20 @@ for P in $PREFIXES; do
   UP="wp-content/uploads/${BASE}"
   mkdir -p "${BASE}wiki"
   cp "$STAGE/wiki-stub.php" "${BASE}wiki/wiki.php"
-  [ -d "${UP}wiki" ] && ln -sfn "$(printf '../%.0s' $(seq 1 $(( $(tr -cd / <<<"${BASE}wiki/") ))))${UP}wiki" "${BASE}wiki/uploads"
+  [ -d "${UP}wiki" ] && ln -sfn "$(printf '../%.0s' $(seq 1 $(tr -cd / <<<"${BASE}wiki/" | wc -c)))${UP}wiki" "${BASE}wiki/uploads"
   # Plain folders the wiki linked to (photos/, pdf/, cityrinksdata/ ...).
   [ -d "$UP" ] || continue
   REL=$([ -n "$P" ] && echo "../" || true)
   for D in "$UP"*/; do
     [ -d "$D" ] || continue
     D="${D%/}"; N="${D##*/}"
-    case "$N" in wiki|site|external|wp-*|[0-9][0-9][0-9][0-9]) continue;; esac
+    case "$N" in wiki|site|external|wp-*|koko-analytics|[0-9][0-9][0-9][0-9]) continue;; esac
     [ -z "$P" ] && grep -qx "$N" <<<"$(tr ' ' '\n' <<<"$PREFIXES")" && continue
     [ -e "${BASE}$N" ] || ln -sfn "${REL}$D" "${BASE}$N"
   done
 done
 wp rewrite flush --quiet
-wp transient delete celos_llms_txt --quiet || true
+wp transient delete celos_llms_txt --quiet || true; wp transient delete celos_llms_full_txt --quiet || true
 wp cache flush --quiet || true
 rm -f "$STAGE/deploy-db.sql" "$STAGE/deploy-uploads.tgz"
 echo "Deployed to $URL"
