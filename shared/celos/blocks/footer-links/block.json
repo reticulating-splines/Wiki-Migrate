@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "celos/footer-links",
+	"title": "Footer links",
+	"category": "theme",
+	"icon": "editor-ul",
+	"description": "\"A project of CELOS\" plus links to this site's Accessibility, Privacy and Site map pages.",
+	"textdomain": "celos",
+	"supports": { "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

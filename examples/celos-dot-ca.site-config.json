@@ -89,5 +89,6 @@
    "parent": "ArchivedSites.FrontPage"
   }
  ],
- "folder_contents_auto": false
+ "folder_contents_auto": false,
+ "footer_project": false
 }

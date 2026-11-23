@@ -65,6 +65,7 @@ add_action(
 		register_block_type( __DIR__ . '/blocks/include-page' );
 		register_block_type( __DIR__ . '/blocks/section-pages' );
 		register_block_type( __DIR__ . '/blocks/page-sidebar' );
+		register_block_type( __DIR__ . '/blocks/footer-links' );
 	}
 );
 

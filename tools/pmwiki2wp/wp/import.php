@@ -53,6 +53,195 @@ function pm_rel( $url ) {
 	return wp_make_link_relative( $url );
 }
 
+/**
+ * Block markup helpers for generated pages.
+ */
+function pm_h2( $text ) {
+	return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">$text</h2>\n<!-- /wp:heading -->\n\n";
+}
+function pm_p( $html ) {
+	return "<!-- wp:paragraph -->\n<p>$html</p>\n<!-- /wp:paragraph -->\n\n";
+}
+function pm_ul( array $items ) {
+	$li = '';
+	foreach ( $items as $i ) {
+		$li .= "<!-- wp:list-item -->\n<li>$i</li>\n<!-- /wp:list-item -->\n";
+	}
+	return "<!-- wp:list -->\n<ul class=\"wp-block-list\">$li</ul>\n<!-- /wp:list -->\n\n";
+}
+
+/**
+ * Create or refresh a generated page (marked with _celos_generated = $kind).
+ * A page someone has edited since the last import is left alone.
+ */
+function pm_generated_page( $kind, $slug, $title, $content ) {
+	$found = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'any',
+			'meta_key'       => '_celos_generated',
+			'meta_value'     => $kind,
+			'posts_per_page' => 1,
+		)
+	);
+	$hash = md5( $content );
+	if ( $found ) {
+		$p = $found[0];
+		if ( get_post_meta( $p->ID, '_celos_generated_hash', true ) !== md5( $p->post_content ) ) {
+			return $p->ID; // edited by hand: keep it
+		}
+		if ( md5( $p->post_content ) === $hash ) {
+			return $p->ID;
+		}
+	}
+	$id = wp_insert_post(
+		wp_slash(
+			array(
+				'ID'           => $found ? $found[0]->ID : 0,
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_name'    => $slug,
+				'post_title'   => $title,
+				'post_content' => $content,
+				'menu_order'   => 9998,
+			)
+		)
+	);
+	update_post_meta( $id, '_celos_generated', $kind );
+	// Store the hash of what WordPress actually saved (it may normalise whitespace).
+	update_post_meta( $id, '_celos_generated_hash', md5( get_post_field( 'post_content', $id ) ) );
+	return $id;
+}
+
+/**
+ * Accessibility statement and privacy page.
+ *
+ * @param array $cfg Site config.
+ */
+function celos_import_policy_pages( $cfg ) {
+	$site  = esc_html( get_bloginfo( 'name' ) );
+	$email = sanitize_email( $cfg['contact_email'] ?? '' );
+	$mail  = $email ? '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>' : '';
+	$write = $mail ? "email $mail" : 'contact the editor';
+
+	$a  = pm_p( "We want everyone to be able to read and use $site, including people who use screen readers, keyboard navigation, magnification or a phone." );
+	$a .= pm_h2( 'What we aim for' );
+	$a .= pm_p( 'This site aims to meet the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a> at level AA, the standard used in Ontario under the Accessibility for Ontarians with Disabilities Act (AODA). In particular:' );
+	$a .= pm_ul(
+		array(
+			'every page can be used with a keyboard alone, and starts with a “Skip to content” link;',
+			'pages have a clear heading structure and labelled menus, so screen readers can move around them;',
+			'text and links have enough colour contrast, and text can be enlarged to 200% without breaking the page;',
+			'the layout adapts to phones and tablets;',
+			'images have text descriptions, taken from their captions where the original pages had them.',
+		)
+	);
+	$a .= pm_h2( 'Known limitations' );
+	$a .= pm_p( "$site is also an archive. Many of its pages were written years before these guidelines, and were moved here from an older website. Some older pages may still have photos without useful descriptions, scanned documents (PDFs) that screen readers cannot read, or tables used for layout. We fix these as we find them, and as readers tell us about them." );
+	$a .= pm_h2( 'Tell us about a problem' );
+	$a .= pm_p( "If something on this site is hard to use, or you need a page or document in a different format, please $write. Tell us the page’s address and what went wrong, and we will do our best to help." );
+
+	$policies = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'title'          => 'Website and Privacy Policies',
+			'posts_per_page' => 1,
+		)
+	) ?: get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'title'          => 'Website & Privacy Policies',
+			'posts_per_page' => 1,
+		)
+	);
+
+	$p  = pm_p( "This page explains what information $site collects when you visit, and what happens to it." );
+	$p .= pm_h2( 'When you visit' );
+	$p .= pm_ul(
+		array(
+			'This site does not use advertising, social-media trackers, or cookies to follow you, here or on other websites.',
+			'We count visits with Koko Analytics, which runs on this site’s own server and shares nothing with anyone else. It records which pages are read, and which websites sent visitors here. It does not set cookies or store your IP address. To avoid counting one visitor twice in a day it makes a code from your browser’s details; the key for that code changes every day, so it cannot be used to recognise you later.',
+			'The site is delivered through Cloudflare, which handles visit details such as your IP address to keep the site fast and protect it from attacks, and gives us overall visitor totals without cookies. Cloudflare may set a short-lived security cookie to block automated attacks; it is not used to track you. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.',
+			'Like all web servers, ours keeps short-term technical logs (including IP addresses) to find faults and stop abuse.',
+		)
+	);
+	$p .= pm_h2( 'When you email us' );
+	$p .= pm_p(
+		$policies
+			? 'If you email us, we receive your email address and whatever you write. How we treat messages, and what we may publish, is explained in our <a href="' . esc_url( get_permalink( $policies[0] ) ) . '">' . esc_html( get_the_title( $policies[0] ) ) . '</a>.'
+			: 'If you email us, we receive your email address and whatever you write. We use it to reply, and we do not sell or share email addresses.'
+	);
+	$p .= pm_h2( 'Editors' );
+	$p .= pm_p( 'People who edit this site sign in. Signing in sets a cookie in their browser so they stay signed in; visitors who don’t sign in never get it.' );
+	$p .= pm_h2( 'Questions' );
+	$p .= pm_p( "For any question about privacy on this site, please $write." );
+
+	pm_generated_page( 'accessibility', 'accessibility', 'Accessibility', $a );
+	$pid = pm_generated_page( 'privacy', 'privacy', 'Privacy', $p );
+	update_option( 'wp_page_for_privacy_policy', $pid );
+}
+
+/**
+ * Favicon / site icon: the site's logo centred on a white 512px square.
+ *
+ * @param int $logo Logo attachment ID (0 for none).
+ */
+function celos_import_site_icon( $logo ) {
+	if ( ! $logo || ! function_exists( 'imagecreatetruecolor' ) ) {
+		return;
+	}
+	$src_file = get_attached_file( $logo );
+	$info     = $src_file ? @getimagesize( $src_file ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	if ( ! $info ) {
+		return;
+	}
+	$stamp = md5_file( $src_file );
+	$have  = (int) get_option( 'site_icon' );
+	if ( $have && get_post_meta( $have, '_celos_icon_from', true ) === $stamp ) {
+		return; // already made from this logo
+	}
+	$src = @imagecreatefromstring( file_get_contents( $src_file ) ); // phpcs:ignore
+	if ( ! $src ) {
+		return;
+	}
+	if ( ! imageistruecolor( $src ) ) {
+		imagepalettetotruecolor( $src ); // keeps GIF transparency as alpha
+	}
+	$size = 512;
+	$pad  = 32;
+	$dst  = imagecreatetruecolor( $size, $size );
+	imagefill( $dst, 0, 0, imagecolorallocate( $dst, 255, 255, 255 ) );
+	list( $w, $h ) = $info;
+	$scale = min( ( $size - 2 * $pad ) / $w, ( $size - 2 * $pad ) / $h );
+	$nw    = (int) round( $w * $scale );
+	$nh    = (int) round( $h * $scale );
+	imagecopyresampled( $dst, $src, (int) ( ( $size - $nw ) / 2 ), (int) ( ( $size - $nh ) / 2 ), 0, 0, $nw, $nh, $w, $h );
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	if ( $have && 'site-icon.png' === basename( (string) get_attached_file( $have ) ) ) {
+		wp_delete_attachment( $have, true ); // an icon an earlier import made
+	}
+	$up   = wp_upload_dir();
+	$file = trailingslashit( $up['basedir'] ) . 'site-icon.png';
+	imagepng( $dst, $file );
+	imagedestroy( $dst );
+	imagedestroy( $src );
+
+	$id = wp_insert_attachment(
+		array(
+			'post_mime_type' => 'image/png',
+			'post_title'     => get_bloginfo( 'name' ) . ' icon',
+			'post_status'    => 'inherit',
+		),
+		$file
+	);
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file ) );
+	update_post_meta( $id, '_wp_attachment_context', 'site-icon' );
+	update_post_meta( $id, '_celos_icon_from', $stamp );
+	update_option( 'site_icon', $id );
+}
+
 switch ( $phase ) {
 
 	// ------------------------------------------------------------------
@@ -394,6 +583,10 @@ switch ( $phase ) {
 				'menu_order'   => 9999,
 			)
 		);
+		celos_import_policy_pages( $cfg );
+		celos_import_site_icon( $logo );
+		update_option( 'celos_footer_project', empty( $cfg['footer_project'] ) && isset( $cfg['footer_project'] ) ? 0 : 1 );
+
 		$fc_title = $cfg['folder_contents_title'] ?? '';
 		$left     = '<!-- wp:celos/section-pages' . ( $fc_title ? ' ' . wp_json_encode( array( 'heading' => $fc_title ) ) : '' ) . ' /-->' . "\n\n"
 			. '<!-- wp:celos/page-sidebar ' . wp_json_encode( array( 'slot' => 'related', 'heading' => $cfg['related_title'] ?? 'Related folders' ) ) . ' /-->' . "\n\n"

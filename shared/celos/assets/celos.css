@@ -386,3 +386,7 @@ body.celos-front-chalkboard .celos-tabs .wp-block-navigation__responsive-contain
 	.celos-header { background-image: none; }
 	.celos-header-inner { padding-right: 0; }
 }
+
+/* Footer: "A project of CELOS · Accessibility · Privacy · Site map" */
+.celos-footer-links { margin: 0; font-size: var(--wp--preset--font-size--small); }
+.celos-footer-links a { display: inline-block; min-height: 24px; line-height: 24px; }

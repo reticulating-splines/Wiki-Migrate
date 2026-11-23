@@ -396,3 +396,23 @@ add_filter(
 		return $html;
 	}
 );
+
+/**
+ * Email addresses in page content are scrambled into HTML entities
+ * (WordPress's antispambot), which browsers show normally but simple
+ * address-harvesting bots can't read.
+ */
+add_filter(
+	'render_block',
+	function ( $html ) {
+		if ( false === strpos( $html, '@' ) || is_admin() ) {
+			return $html;
+		}
+		return preg_replace_callback(
+			'/(?<![\w.+-])[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])/',
+			fn( $m ) => antispambot( $m[0] ),
+			$html
+		);
+	},
+	20
+);
