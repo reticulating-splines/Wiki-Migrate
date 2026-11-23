@@ -119,7 +119,8 @@ function pm_generated_page( $kind, $slug, $title, $content ) {
  * @param array $cfg Site config.
  */
 function celos_import_policy_pages( $cfg ) {
-	$site  = esc_html( get_bloginfo( 'name' ) );
+	// Name the site by its address (cayley.ca), which is clearer than its title.
+	$site  = esc_html( $cfg['hosts'][0] ?? wp_parse_url( home_url(), PHP_URL_HOST ) );
 	$email = sanitize_email( $cfg['contact_email'] ?? '' );
 	$mail  = $email ? '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>' : '';
 	$write = $mail ? "email $mail" : 'contact the editor';
@@ -178,6 +179,28 @@ function celos_import_policy_pages( $cfg ) {
 	$p .= pm_h2( 'Questions' );
 	$p .= pm_p( "For any question about privacy on this site, please $write." );
 
+	// How this site was made.
+	global $wpdb;
+	$first = $wpdb->get_var( "SELECT YEAR(MIN(p.post_date)) FROM $wpdb->posts p JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_pmwiki_name' WHERE p.post_type = 'page' AND p.post_date > '1995-01-01'" );
+	$since = $first ? "From $first until 2026" : 'For many years';
+	$wd    = '<a href="https://wordanddata.com/">wordanddata.com</a>';
+	$m  = pm_p( "$since, $site was a wiki, built with <a href=\"https://www.pmwiki.org/\">PmWiki</a>, free software for small community websites. Its editor and contributors wrote and updated the pages directly in the wiki." );
+	$m .= pm_h2( 'Moving to WordPress' );
+	$m .= pm_p( "In 2026 the site moved to <a href=\"https://wordpress.org/\">WordPress</a>, the free, open-source publishing system, so that it is easier to keep up to date, works on phones, and meets current accessibility standards. The move was done by $wd." );
+	$m .= pm_p( 'Nothing was rewritten. Every page was converted automatically from the wiki’s own files, keeping its text, photos, documents and links, and the old wiki addresses still lead to the same pages here. The design follows the old site’s look as closely as it can.' );
+	$code = ! empty( $cfg['source_url'] ) ? ' They are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
+	$m .= pm_p( "The conversion tools and the site’s design were written with <a href=\"https://www.anthropic.com/claude\">Claude</a>, an AI assistant made by Anthropic, working under the direction of $wd.$code" );
+	$m .= pm_h2( 'What runs it' );
+	$m .= pm_ul(
+		array(
+			'<a href="https://wordpress.org/">WordPress</a>: the publishing system, with a theme made for the CELOS family of sites.',
+			'<a href="https://www.kokoanalytics.com/">Koko Analytics</a>: counts visits without cookies (see <a href="' . esc_url( home_url( '/privacy/' ) ) . '">Privacy</a>).',
+			'<a href="https://www.cloudflare.com/">Cloudflare</a>: delivers the site quickly and protects it from attacks.',
+			'<a href="https://www.pmwiki.org/">PmWiki</a>: the wiki software the site was built with until 2026.',
+		)
+	);
+
+	pm_generated_page( 'made', 'how-this-site-was-made', 'How this site was made', $m );
 	pm_generated_page( 'accessibility', 'accessibility', 'Accessibility', $a );
 	$pid = pm_generated_page( 'privacy', 'privacy', 'Privacy', $p );
 	update_option( 'wp_page_for_privacy_policy', $pid );

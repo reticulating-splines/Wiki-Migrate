@@ -1,6 +1,6 @@
 <?php
 /**
- * Render celos/footer-links: "A project of CELOS · Accessibility · Privacy · Site map".
+ * Render celos/footer-links: "A project of CELOS · Accessibility · Privacy · Site map · How this site was made".
  * The pages are the ones the importer made (meta _celos_generated), so links
  * survive slug changes; any that are missing are simply left out.
  *
@@ -14,7 +14,14 @@ if ( get_option( 'celos_footer_project', 1 ) ) {
 		'<a href="https://celos.ca/">CELOS</a>'
 	);
 }
-foreach ( array( 'accessibility', 'privacy' ) as $celos_kind ) {
+foreach ( array( 'accessibility', 'privacy', 'site-map', 'made' ) as $celos_kind ) {
+	if ( 'site-map' === $celos_kind ) {
+		$celos_sm = get_page_by_path( 'site-map' );
+		if ( $celos_sm && 'publish' === $celos_sm->post_status ) {
+			$celos_items[] = sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $celos_sm ) ), esc_html( get_the_title( $celos_sm ) ) );
+		}
+		continue;
+	}
 	$celos_page = get_posts(
 		array(
 			'post_type'      => 'page',
@@ -28,10 +35,6 @@ foreach ( array( 'accessibility', 'privacy' ) as $celos_kind ) {
 	if ( $celos_page ) {
 		$celos_items[] = sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $celos_page[0] ) ), esc_html( get_the_title( $celos_page[0] ) ) );
 	}
-}
-$celos_sm = get_page_by_path( 'site-map' );
-if ( $celos_sm && 'publish' === $celos_sm->post_status ) {
-	$celos_items[] = sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $celos_sm ) ), esc_html( get_the_title( $celos_sm ) ) );
 }
 if ( ! $celos_items ) {
 	return;

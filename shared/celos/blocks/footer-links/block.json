@@ -5,7 +5,7 @@
 	"title": "Footer links",
 	"category": "theme",
 	"icon": "editor-ul",
-	"description": "\"A project of CELOS\" plus links to this site's Accessibility, Privacy and Site map pages.",
+	"description": "\"A project of CELOS\" plus links to this site's Accessibility, Privacy, Site map and How this site was made pages.",
 	"textdomain": "celos",
 	"supports": { "html": false },
 	"editorScript": "file:./index.js",
