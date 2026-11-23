@@ -368,6 +368,83 @@ switch ( $phase ) {
 		break;
 
 	// ------------------------------------------------------------------
+	// Re-save JPEG photos at quality 82 (WordPress's own default), progressive,
+	// where that saves at least 10%. Same dimensions; camera data (including any
+	// GPS location) is dropped. Skipped: WordPress's resized copies (already 82),
+	// photos over 24 megapixels, rotated-by-EXIF photos and non-sRGB colour
+	// profiles. export/optimized.json remembers what was done, so re-runs are quick.
+	case 'optimize':
+		$base     = wp_upload_dir()['basedir'];
+		$manifest = file_exists( "$export/optimized.json" ) ? pm_json( "$export/optimized.json" ) : array();
+		global $wpdb;
+		$att = array();
+		foreach ( $wpdb->get_results( "SELECT post_id, meta_value FROM $wpdb->postmeta WHERE meta_key = '_wp_attached_file'" ) as $r ) {
+			$att[ $r->meta_value ] = (int) $r->post_id;
+		}
+		wp_raise_memory_limit( 'image' );
+		$before = 0;
+		$after  = 0;
+		$n      = 0;
+		$it     = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $base, FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $f ) {
+			$p   = $f->getPathname();
+			$rel = substr( $p, strlen( $base ) + 1 );
+			if ( ! preg_match( '/\.jpe?g$/i', $p ) || preg_match( '/-\d+x\d+\.jpe?g$|-scaled\.jpe?g$/i', $p ) || $f->isLink() ) {
+				continue;
+			}
+			$size = $f->getSize();
+			if ( isset( $manifest[ $rel ] ) && $manifest[ $rel ] === $size ) {
+				continue; // done (or judged not worth it) on an earlier run
+			}
+			$manifest[ $rel ] = $size;
+			$info             = @getimagesize( $p ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			if ( ! $info || $info[0] * $info[1] > 24e6 ) {
+				continue;
+			}
+			$head = file_get_contents( $p, false, null, 0, 131072 );
+			if ( false !== strpos( $head, 'ICC_PROFILE' ) && false === stripos( $head, 'sRGB' ) ) {
+				continue;
+			}
+			$exif = function_exists( 'exif_read_data' ) ? @exif_read_data( $p ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			if ( ! empty( $exif['Orientation'] ) && (int) $exif['Orientation'] > 1 ) {
+				continue;
+			}
+			$im = @imagecreatefromjpeg( $p ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			if ( ! $im ) {
+				continue;
+			}
+			imageinterlace( $im, true );
+			$tmp = $p . '.opt';
+			imagejpeg( $im, $tmp, 82 );
+			imagedestroy( $im );
+			clearstatcache( true, $tmp );
+			$new = (int) filesize( $tmp );
+			if ( $new > 0 && $new <= 0.9 * $size ) {
+				rename( $tmp, $p );
+				$manifest[ $rel ] = $new;
+				$before          += $size;
+				$after           += $new;
+				++$n;
+				if ( isset( $att[ $rel ] ) ) {
+					$meta = wp_get_attachment_metadata( $att[ $rel ] );
+					if ( is_array( $meta ) ) {
+						$meta['filesize'] = $new;
+						wp_update_attachment_metadata( $att[ $rel ], $meta );
+					}
+				}
+				if ( 0 === $n % 500 ) {
+					WP_CLI::log( "  $n photos compressed…" );
+					pm_write( "$export/optimized.json", $manifest );
+				}
+			} else {
+				@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+		}
+		pm_write( "$export/optimized.json", $manifest );
+		WP_CLI::success( sprintf( '%d photos compressed: %.1f MB → %.1f MB.', $n, $before / 1048576, $after / 1048576 ) );
+		break;
+
+	// ------------------------------------------------------------------
 	case 'pages':
 		$site  = pm_json( "$export/site.json" );
 		$pages = $site['pages'];
