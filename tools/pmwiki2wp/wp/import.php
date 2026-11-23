@@ -267,6 +267,7 @@ switch ( $phase ) {
 		}
 		update_option( 'celos_auto_folder_contents', empty( $cfg['folder_contents_auto'] ) && isset( $cfg['folder_contents_auto'] ) ? 0 : 1 );
 		update_option( 'celos_front_style', sanitize_html_class( (string) ( $cfg['front_style'] ?? '' ) ) );
+		update_option( 'celos_title_image', sanitize_file_name( (string) ( $cfg['title_image'] ?? '' ) ) );
 		// The old home page showed no title bar unless its text began with a heading.
 		$home_meta = $site['pages'][ $site['home'] ] ?? array();
 		update_option( 'celos_hide_front_title', empty( $home_meta['lead'] ) ? 1 : 0 );
@@ -409,8 +410,9 @@ switch ( $phase ) {
 		$wiki_right = file_exists( "$export/sidebar_right.html" ) ? file_get_contents( "$export/sidebar_right.html" ) : '';
 		if ( ! $right ) {
 			$box   = function ( $title, $inner ) {
-				return '<!-- wp:group {"className":"celos-box","layout":{"type":"default"}} -->' . "\n"
-					. '<div class="wp-block-group celos-box"><!-- wp:heading {"className":"celos-box-title"} -->' . "\n"
+				$cls = 'celos-box celos-box-' . sanitize_title( $title );
+				return '<!-- wp:group {"className":"' . $cls . '","layout":{"type":"default"}} -->' . "\n"
+					. '<div class="wp-block-group ' . $cls . '"><!-- wp:heading {"className":"celos-box-title"} -->' . "\n"
 					. '<h2 class="wp-block-heading celos-box-title">' . esc_html( $title ) . "</h2>\n<!-- /wp:heading -->\n\n" . $inner . "</div>\n<!-- /wp:group -->";
 			};
 			$parts = array();

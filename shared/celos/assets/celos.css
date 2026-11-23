@@ -279,16 +279,15 @@ body.celos-front-chalkboard .celos-see-also a, body.celos-front-chalkboard foote
 .celos-slot { padding-bottom: .5rem; }
 .celos-slot > :not(.celos-box-title):not(.wp-block-list) { margin-left: .625rem; margin-right: .625rem; }
 
-/* Dufferin Grove Park: department menu and titles in hand-cut lettering, like the old image menu. */
+/* Dufferin Grove Park: department menu and box titles in hand-drawn capitals,
+   a legible cousin of the old site's hand-cut menu images. */
 .celos-style-dufferin .celos-folders .wp-block-navigation-item__content,
-.celos-style-dufferin .celos-box-title,
-.celos-style-dufferin .wp-block-site-title {
+.celos-style-dufferin .celos-box-title {
 	font-family: var(--wp--preset--font-family--woodcut);
-	font-weight: 400; letter-spacing: .03em;
+	font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
 }
-.celos-style-dufferin .celos-folders .wp-block-navigation-item__content { font-size: 1.05rem; color: #111; line-height: 1.25; }
-.celos-style-dufferin .celos-box-title { font-size: 1.15rem; }
-.celos-style-dufferin .wp-block-site-title { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.celos-style-dufferin .celos-folders .wp-block-navigation-item__content { font-size: 1.3rem; color: #111; line-height: 1.15; }
+.celos-style-dufferin .celos-box-title { font-size: 1.35rem; line-height: 1.1; }
 
 /* Heading bars from the wiki skin (%block section-divider-major/high/mid/low%). */
 :where(.celos-content, .celos-box, .celos-slot) .wp-block-heading[class*="is-divider-"] {
@@ -307,3 +306,46 @@ body.celos-front-chalkboard .celos-see-also a, body.celos-front-chalkboard foote
 :where(.celos-content, .celos-box, .celos-slot) .wp-block-heading.is-divider-low {
 	border-top: 1px solid #ccc; background: linear-gradient(#f0f0f0, #fff 90%);
 }
+
+/* Lettered title graphic (assets/sites/*.svg) and the tagline line under it. */
+.celos-title-image { display: block; width: min(100%, 560px); height: auto; }
+.celos-tagline { display: none; }
+body.celos-front-chalkboard .celos-tagline {
+	display: block; margin: .25rem 0 .75rem; text-align: center; color: #ffff33; font-weight: 700;
+	font-size: var(--wp--preset--font-size--small, .9rem);
+}
+/* Home page of the chalkboard style: the lettering is the header, as on the old home page. */
+body.celos-front-chalkboard .celos-header .celos-logo { display: none; }
+body.celos-front-chalkboard .celos-header-inner { justify-content: center; min-height: 0; }
+body.celos-front-chalkboard .celos-title-image { width: min(100%, 640px); margin: 0 auto; }
+@media (min-width: 782px) {
+	body.celos-front-chalkboard .celos-header .celos-tabs { display: none; } /* the Departments menu is right beside it */
+}
+
+/* Dufferin home page headings: maroon title bars and yellow-highlighted subheads. */
+:where(.celos-content, .celos-box, .celos-slot) .wp-block-heading.is-divider-home {
+	background: #aa5555; color: #fff; font-size: 1.05rem; font-weight: 700; margin: 0 0 .5rem; padding: .25rem .5rem;
+}
+:where(.celos-content, .celos-box, .celos-slot) .wp-block-heading.is-divider-home a { color: #fff; }
+:where(.celos-content, .celos-box, .celos-slot) .wp-block-heading.is-divider-highlight {
+	background: #feffb4; color: #006400; font-size: .95rem; font-weight: 700; margin: .75rem 0 .25rem; padding: .1rem .35rem;
+}
+/* A wiki sidebar that starts with its own title bar fills the box edge to edge, like the old skin. */
+.celos-slot:has(> .wp-block-heading.is-divider-home:first-child),
+.celos-slot:has(> .wp-block-group:first-child > .wp-block-heading.is-divider-home:first-child) { padding-top: 0; }
+.celos-slot > .wp-block-heading.is-divider-home:first-child { margin: 0 0 .5rem; }
+.celos-slot > .wp-block-group:first-child:has(> .wp-block-heading.is-divider-home:first-child) { margin-left: 0; margin-right: 0; }
+.celos-slot > .wp-block-group:first-child > :not(.wp-block-heading.is-divider-home) { margin-left: .625rem; margin-right: .625rem; }
+
+/* Chalkboard home page: the old layout's columns. */
+body.celos-front-chalkboard .celos-right { display: flex; flex-direction: column; }
+body.celos-front-chalkboard .celos-right .celos-slot-sidebar-right { order: -1; }
+body.celos-front-chalkboard .celos-box-contact { display: none; } /* the Basics box carries the contacts */
+body.celos-front-chalkboard .celos-box-title { background: #aa5555; }
+body.celos-front-chalkboard .celos-folders .wp-block-navigation-item { text-align: center; border-bottom: 1px solid #ddd; }
+body.celos-front-chalkboard .celos-folders .wp-block-navigation-item__content { display: block; }
+body.celos-front-chalkboard .celos-content h2.wp-block-heading:not([class*="is-divider-"]) {
+	background: #aa5555; color: #fff; border-top: 3px solid #4a7d4a;
+	font-family: inherit; font-size: 1.15rem; font-weight: 700; padding: .2rem .5rem;
+}
+body.celos-front-chalkboard .celos-tabs .wp-block-navigation__responsive-container-open { color: #fff; }

@@ -33,18 +33,6 @@
    "label": "About Us & the Park"
   },
   {
-   "page": "police:Police.FrontPage",
-   "label": "Police & Safety"
-  },
-  {
-   "page": "maintenance:Maintenance.FrontPage",
-   "label": "Maintenance"
-  },
-  {
-   "page": "problems:Problems.FrontPage",
-   "label": "Problems & Follow-up"
-  },
-  {
    "page": "arts:ArtsInThePark.FrontPage",
    "label": "Arts in the Park"
   },
@@ -87,6 +75,18 @@
   {
    "page": "sports:Sports.FrontPage",
    "label": "Sports"
+  },
+  {
+   "page": "maintenance:Maintenance.FrontPage",
+   "label": "Maintenance"
+  },
+  {
+   "page": "police:Police.FrontPage",
+   "label": "Police / Park Safety"
+  },
+  {
+   "page": "problems:Problems.FrontPage",
+   "label": "Problems & Follow-up"
   },
   {
    "page": "neighbourhood:Neighbourhood.FrontPage",
@@ -291,5 +291,11 @@
  },
  "folder_contents_title": "Pages in this folder",
  "related_title": "Related folders",
- "style": "dufferin"
+ "style": "dufferin",
+ "title_image": "dufferin-title",
+ "front_slots": {
+  "sidebar_left": [
+   "{Group}.Sidebar"
+  ]
+ }
 }

@@ -114,16 +114,16 @@
 					"fontFamily": "Georgia, \"Times New Roman\", serif"
 				},
 				{
-					"fontFamily": "'Caesar Dressing', 'Trebuchet MS', fantasy",
+					"fontFamily": "'Amatic SC', 'Arial Narrow', sans-serif",
 					"slug": "woodcut",
-					"name": "Woodcut (Caesar Dressing)",
+					"name": "Hand-lettered (Amatic SC)",
 					"fontFace": [
 						{
-							"fontFamily": "Caesar Dressing",
+							"fontFamily": "Amatic SC",
 							"src": [
-								"file:./assets/fonts/caesar-dressing.woff2"
+								"file:./assets/fonts/amatic-sc-700.woff2"
 							],
-							"fontWeight": "400",
+							"fontWeight": "700",
 							"fontStyle": "normal",
 							"fontDisplay": "swap"
 						}

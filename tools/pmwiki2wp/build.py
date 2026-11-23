@@ -215,7 +215,10 @@ def structure(pages, titles, cfg, folders):
         wk, nm = pmwiki.split_key(name)
         vals = {"FullName": nm, "Group": m["group"], "DefaultGroup": dgs.get(wk, "Main")}
         m["slots"] = {}
-        for slot, patterns in slots.items():
+        page_slots = dict(slots)
+        if name == cfg["home"]:
+            page_slots.update(cfg.get("front_slots", {}))  # the home page's own skin
+        for slot, patterns in page_slots.items():
             for pat in patterns:
                 k = pmwiki.pkey(wk, pat.format(**vals))
                 if k in model and k != name:

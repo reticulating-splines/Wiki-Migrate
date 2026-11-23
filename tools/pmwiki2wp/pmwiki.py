@@ -291,6 +291,8 @@ def intermap_ref(u: str, current_group: str) -> dict | None:
 def classify_url(url: str, current_group: str) -> dict:
     wiki = CURRENT["wiki"]
     u = url.strip()
+    if "&" in u:  # authors pasted URLs with &amp; / &#40; in them; browsers decoded these
+        u = re.sub(r"[\u200b-\u200f\u2028\u2029\u2060\ufeff]", "", html.unescape(u)).strip()
     im = intermap_ref(u, current_group) if SITE["intermap"] else None
     if im:
         return im
@@ -473,7 +475,7 @@ class InlineParser:
                 if is_image_ref(ref):
                     cur().append({"t": "img", "src": ref})
                 else:
-                    cur().append({"t": "link", "href": ref, "c": [{"t": "text", "v": u}]})
+                    cur().append({"t": "link", "href": ref, "c": [{"t": "text", "v": ref.get("url") or html.unescape(u)}]})
                 text(tail)
         text(s[pos:])
         return root["c"]
@@ -505,7 +507,7 @@ class InlineParser:
             elif ref["kind"] == "upload" and is_image_ref(ref):
                 return {"t": "img", "src": ref}
             else:
-                label_nodes = [{"t": "text", "v": disp_default}]
+                label_nodes = [{"t": "text", "v": html.unescape(disp_default)}]
         elif label in ("+", "!+"):
             label_nodes = [{"t": "pagetitle", "page": ref.get("page"), "group": label == "!+"}]
         else:
@@ -552,6 +554,7 @@ class BlockParser:
         t = re.sub(r"^(\s*)>>[^<\n]*<<[ \t]*(?=\S)", r"\1", t, flags=re.M)  # >>style<< text
         t = re.sub(r"\(:(title|description|keywords|input|comment|noleft|noright|nogroupheader|notitle|toc|notoc|quicktoc)[^)]*?:\)", "", t)
         t = re.sub(r"\[\[<<\]\]", "\n", t)
+        t = re.sub(r"\[(?:-{1,6}|\+{1,6})\]", "", t)  # empty [--] / [++] caption placeholders
         t = re.sub(r"\[\[([^\]|]+)\|\[(\+\+?|--?)([^\]]*)\]\](\+\+?|--?)\]", r"[\2[[\1|\3]]\4]", t)
         # search boxes -> one search block
         t = re.sub(r"\(:(googlesearch|wikisearch|searchbox)[^)\n]*?:\)", "\n(:celos-search:)\n", t)
@@ -559,6 +562,8 @@ class BlockParser:
         t = re.sub(r"""\(:scriptedlink\b[^)\n]*?text=(['"])(.*?)\1[^)\n]*?:\)""", r"\2", t)
         # a block directive that starts a line with text after it: split the line
         t = re.sub(r"^(\s*\(:(?:block-divider|block-spacer|item-divider|announce-block|document-block|letter|/letter|/announce|/document|pane|paneend|cell|cellnr|tableend|crossbar-\w+|/crossbar|sidebar-[\w-]+|/sidebar|html|htmlend)[^)\n]*?:\))[ \t]*(\S)", r"\1\n\2", t, flags=re.M)
+        # a box/table/tab closer typed at the end of a text line still closes it
+        t = re.sub(r"(?<=\S)[ \t]*(\(:(?:/announce|/letter|/document|/sidebar|/crossbar|tableend|paneend|tabsend|htmlend)\s*:\))", r"\n\1", t)
         t = re.sub(r"(?<=\S)[ \t]*\(:[\w/-]+[^)\n]*?:\)", "", t)
         t = re.sub(r"(?<!')'{4}(?!')", "", t)  # emphasis left empty once a directive inside it is gone
         # [[''[-target|label-]'']]: formatting typed inside the link brackets goes outside them
@@ -766,12 +771,15 @@ class BlockParser:
                 flush()
                 content = hm.group(2).strip()
                 dv = re.match(r"^%block\s+section-?divider-?([a-z]*)[^%]*%", content, re.I)
+                hv = None if dv else re.match(r"^%block\s+(home-header|[^%]*background-color)[^%]*%", content, re.I)
                 content = re.sub(r"^%[^%]*%", "", content)
                 if content:
                     node = {"t": "heading", "level": len(hm.group(1)), "c": self.inl.parse(content)}
                     if dv:
                         d = dv.group(1).lower()
                         node["divider"] = d if d in ("major", "high", "mid", "low") else "low"
+                    elif hv:  # Dufferin home page: maroon title bars and yellow-highlighted headings
+                        node["divider"] = "home" if hv.group(1).lower() == "home-header" else "highlight"
                     out().append(node)
                 continue
             if re.match(r"^-{4,}\s*$", stripped):
@@ -842,7 +850,7 @@ class BlockParser:
             txt = txt[m.end():]
         txt = re.sub(r"^-+[<>]\s*", "", txt)  # PmWiki indents (->, -->, -<)
         # %block rframe% applied to a paragraph that starts with an image
-        bm = re.match(r"^%block\s+([lr]?frame|[lr]float|center)(?:\s[^%]*)?%\s*", txt) \
+        bm = re.match(r"^%(?:block\s+)?([lr]?frame|[lr]float|center)(?:\s[^%]*)?%\s*", txt) \
             or re.match(r"^()(?=\[\[[^|\]]+\|\s*(?:Uploads|Attach|Path|[A-Z][A-Za-z0-9]*-[A-Za-z][\w-]*):[^\]]+\]\]\s*\|)", txt)
         if bm:
             # [%block rframe%][[target|Uploads:pic.jpg]] | caption  -> linked, captioned image
@@ -862,6 +870,9 @@ class BlockParser:
             if im:
                 out.append(self._image(im))
                 return
+            fc = (bm.group(1) or "").lower()
+            if fc and not align:
+                align = "right" if fc in ("rframe", "rfloat") else "left" if fc in ("lframe", "lfloat") else "center"
             txt = txt[bm.end():]
         inl = self.inl.parse(txt)
         # A paragraph that is just a standalone image becomes an image block.

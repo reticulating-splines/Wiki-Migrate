@@ -207,3 +207,30 @@ function celos_render_slot( $post_id, $slot ) {
 	}
 	return $html;
 }
+
+
+/**
+ * A site whose old header was a lettered graphic (Dufferin Grove Park News)
+ * shows that graphic as its title: assets/sites/{name}-green.svg, or the
+ * -white version on a dark home page. The site name stays as its alt text.
+ */
+add_filter(
+	'render_block_core/site-title',
+	function ( $html ) {
+		$name = (string) get_option( 'celos_title_image' );
+		if ( '' === $name ) {
+			return $html;
+		}
+		$dark = is_front_page() && get_option( 'celos_front_style' );
+		$file = 'assets/sites/' . $name . ( $dark ? '-white' : '-green' ) . '.svg';
+		if ( ! file_exists( get_theme_file_path( $file ) ) ) {
+			return $html;
+		}
+		$img = sprintf(
+			'<img class="celos-title-image" src="%s" alt="%s" width="2052" height="300">',
+			esc_url( get_theme_file_uri( $file ) ),
+			esc_attr( get_bloginfo( 'name' ) )
+		);
+		return preg_replace( '#(<a\b[^>]*>).*?(</a>)#s', '$1' . $img . '$2', $html, 1 );
+	}
+);
