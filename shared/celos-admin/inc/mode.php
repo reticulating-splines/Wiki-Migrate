@@ -195,3 +195,38 @@ function profile_save( $user_id ) {
 }
 add_action( 'personal_options_update', __NAMESPACE__ . '\profile_save' );
 add_action( 'edit_user_profile_update', __NAMESPACE__ . '\profile_save' );
+
+/**
+ * Keep Simple mode on when someone who had it by default is made an Administrator.
+ *
+ * Without this, an Editor who is promoted (so they can, say, edit menus) would
+ * suddenly land in the full admin. Only a role change that newly grants
+ * `manage_options` counts, and only when the user never chose a mode.
+ *
+ * @param int      $user_id   User.
+ * @param string   $role      New role.
+ * @param string[] $old_roles Previous roles.
+ */
+function keep_simple_on_promotion( $user_id, $role, $old_roles ) {
+	if ( empty( $old_roles ) || '' !== get_user_meta( $user_id, MODE_META, true ) ) {
+		return;
+	}
+	$grants = function ( $roles ) {
+		foreach ( (array) $roles as $r ) {
+			$obj = get_role( $r );
+			if ( $obj && $obj->has_cap( 'manage_options' ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	$could_edit = false;
+	foreach ( (array) $old_roles as $r ) {
+		$obj        = get_role( $r );
+		$could_edit = $could_edit || ( $obj && $obj->has_cap( 'edit_posts' ) );
+	}
+	if ( $could_edit && ! $grants( $old_roles ) && $grants( array( $role ) ) ) {
+		update_user_meta( $user_id, MODE_META, '1' );
+	}
+}
+add_action( 'set_user_role', __NAMESPACE__ . '\keep_simple_on_promotion', 10, 3 );

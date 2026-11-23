@@ -1,0 +1,10 @@
+/* CELOS Admin: small styles on every admin screen. */
+
+/* Simple mode: the Home menu item stands out a little. */
+.celos-simple #adminmenu #toplevel_page_celos-home .wp-menu-name {
+	font-weight: 600;
+}
+/* Simple mode: no "collapse menu" control to get lost in. */
+.celos-simple #collapse-menu {
+	display: none;
+}

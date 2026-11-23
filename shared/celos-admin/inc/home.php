@@ -79,6 +79,69 @@ function recent_pages( $extra = array() ) {
 }
 
 /**
+ * Pages a user has changed, newest first: from the "last edited by" note and
+ * from the saved versions (revisions) they made.
+ *
+ * @param int $user_id User.
+ * @return int[] Up to 8 post IDs.
+ */
+function edited_by( $user_id ) {
+	global $wpdb;
+	$types = find_post_types();
+	if ( ! $types ) {
+		return array();
+	}
+	$in_types = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- placeholders built above.
+	$ids = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p
+			 WHERE p.post_type IN ($in_types) AND p.post_status IN ('publish','draft','pending','private','future')
+			 AND ( p.ID IN ( SELECT r.post_parent FROM {$wpdb->posts} r WHERE r.post_type = 'revision' AND r.post_author = %d )
+			    OR p.ID IN ( SELECT m.post_id FROM {$wpdb->postmeta} m WHERE m.meta_key = '_edit_last' AND m.meta_value = %s ) )
+			 ORDER BY p.post_modified_gmt DESC LIMIT 8",
+			array_merge( $types, array( $user_id, (string) $user_id ) )
+		)
+	);
+	// phpcs:enable
+	return array_map( 'intval', $ids );
+}
+
+/**
+ * Who last changed a page: the "last edited by" note, else the newest revision's author.
+ *
+ * @param int $post_id Post.
+ * @return int User ID or 0.
+ */
+function last_editor( $post_id ) {
+	$last = (int) get_post_meta( $post_id, '_edit_last', true );
+	if ( $last ) {
+		return $last;
+	}
+	$revs = wp_get_post_revisions( $post_id, array( 'posts_per_page' => 1 ) );
+	$rev  = $revs ? reset( $revs ) : null;
+	return $rev ? (int) $rev->post_author : 0;
+}
+
+/**
+ * Note who saved a page, as the classic editor does (the block editor's REST
+ * saves skip it), so "Recent changes" can say who made each change.
+ *
+ * @param int      $post_id Post.
+ * @param \WP_Post $post    Post.
+ */
+function note_last_editor( $post_id, $post ) {
+	$user = get_current_user_id();
+	if ( ! $user || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || 'auto-draft' === $post->post_status ) {
+		return;
+	}
+	if ( in_array( $post->post_type, find_post_types(), true ) ) {
+		update_post_meta( $post_id, '_edit_last', $user );
+	}
+}
+add_action( 'save_post', __NAMESPACE__ . '\note_last_editor', 10, 2 );
+
+/**
  * One row in a "recent" list.
  *
  * @param \WP_Post $post     Page.
@@ -90,7 +153,7 @@ function recent_row( $post, $show_who = false ) {
 	$badge  = status_badge( $post->post_status );
 	$who    = '';
 	if ( $show_who ) {
-		$last = (int) get_post_meta( $post->ID, '_edit_last', true );
+		$last = last_editor( $post->ID );
 		$user = $last ? get_userdata( $last ) : null;
 		$who  = $user ? $user->display_name : '';
 	}
@@ -130,12 +193,8 @@ function recent_row( $post, $show_who = false ) {
 function render_home() {
 	$user   = wp_get_current_user();
 	$name   = $user->first_name ? $user->first_name : $user->display_name;
-	$mine   = recent_pages(
-		array(
-			'meta_key'   => '_edit_last', // phpcs:ignore WordPress.DB.SlowDBQuery
-			'meta_value' => (string) $user->ID, // phpcs:ignore WordPress.DB.SlowDBQuery
-		)
-	);
+	$mine_ids = edited_by( $user->ID );
+	$mine     = $mine_ids ? recent_pages( array( 'post__in' => $mine_ids ) ) : array();
 	$recent = recent_pages( array( 'posts_per_page' => 12 ) );
 	?>
 	<div class="wrap celos-screen celos-home">
@@ -158,7 +217,7 @@ function render_home() {
 			<div class="celos-find-box">
 				<span class="dashicons dashicons-search" aria-hidden="true"></span>
 				<input type="search" id="celos-find-input" name="s" autocomplete="off" spellcheck="false"
-					placeholder="<?php esc_attr_e( 'Start typing part of the page name…', 'celos-admin' ); ?>"
+					placeholder="<?php esc_attr_e( 'Type part of a page name…', 'celos-admin' ); ?>"
 					role="combobox" aria-expanded="false" aria-controls="celos-find-results" aria-autocomplete="list" />
 			</div>
 			<ul id="celos-find-results" class="celos-find-results" role="listbox" hidden></ul>

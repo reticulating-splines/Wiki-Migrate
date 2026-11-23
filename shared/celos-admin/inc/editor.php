@@ -109,11 +109,17 @@ function calm_theme_json( $data ) {
 		array(
 			'version'  => 3,
 			'settings' => array(
-				// Only switches that hide controls; presets stay, so no CSS changes.
+						// Admin only (see above), so emptying the duotone and shadow
+				// lists hides those controls without touching the public site.
 				'color'      => array(
 					'custom'         => false,
 					'customGradient' => false,
 					'customDuotone'  => false,
+					'defaultDuotone' => false,
+					'duotone'        => array(),
+				),
+				'shadow'     => array(
+					'defaultPresets' => false,
 				),
 				'typography' => array(
 					'customFontSize' => false,
@@ -242,3 +248,25 @@ function editor_assets() {
 	wp_enqueue_style( 'celos-admin-editor', asset_url( 'assets/editor.css' ), array(), asset_ver( 'assets/editor.css' ) );
 }
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\editor_assets' );
+
+/**
+ * Simple mode: friendlier placeholders in an empty page.
+ *
+ * @param string $text Placeholder.
+ * @return string
+ */
+function title_placeholder( $text ) {
+	return is_simple() ? __( 'Type the page title', 'celos-admin' ) : $text;
+}
+add_filter( 'enter_title_here', __NAMESPACE__ . '\title_placeholder', 20 );
+
+/**
+ * Simple mode: say how to start writing.
+ *
+ * @param string $text Placeholder.
+ * @return string
+ */
+function body_placeholder( $text ) {
+	return is_simple() ? __( 'Start typing here. Press Enter for a new paragraph, or + to add a photo or heading.', 'celos-admin' ) : $text;
+}
+add_filter( 'write_your_story', __NAMESPACE__ . '\body_placeholder', 20 );

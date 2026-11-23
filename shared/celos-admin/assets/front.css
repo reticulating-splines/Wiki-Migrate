@@ -1,0 +1,80 @@
+/* CELOS Admin: the "Edit this page" link on the public site (Simple mode). */
+.celos-edit-pill {
+	position: fixed;
+	right: max(12px, env(safe-area-inset-right));
+	bottom: max(12px, env(safe-area-inset-bottom));
+	z-index: 99990;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 4px;
+	max-width: calc(100vw - 24px);
+	box-sizing: border-box;
+	padding: 6px 8px;
+	background: #ffffff;
+	border: 1px solid #b9cfb9;
+	border-radius: 999px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+	font: 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.celos-edit-pill a {
+	display: inline-block;
+	padding: 6px 10px;
+	border-radius: 999px;
+	color: #2c4f2c;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.celos-edit-pill a:hover,
+.celos-edit-pill a:focus-visible {
+	background: #eef6ee;
+	text-decoration: underline;
+}
+.celos-edit-pill a:focus-visible {
+	outline: 2px solid #3f6e3f;
+	outline-offset: 1px;
+}
+.celos-edit-pill a.celos-edit-main {
+	background: #3f6e3f;
+	color: #ffffff;
+	font-weight: 600;
+}
+.celos-edit-pill a.celos-edit-main:hover,
+.celos-edit-pill a.celos-edit-main:focus-visible {
+	background: #2c4f2c;
+}
+.celos-edit-pill .celos-sep {
+	color: #9ab09a;
+}
+@media (max-width: 600px) {
+	.celos-edit-pill {
+		left: max(12px, env(safe-area-inset-left));
+		justify-content: center;
+		border-radius: 14px;
+		font-size: 15px;
+	}
+	.celos-edit-pill a.celos-edit-main {
+		flex: 1 0 100%;
+		text-align: center;
+		padding: 10px 12px;
+	}
+	.celos-edit-pill .celos-sep:first-of-type {
+		display: none;
+	}
+}
+@media print {
+	.celos-edit-pill { display: none; }
+}
+
+/* Room at the end of the page so the link never hides the last lines. */
+body:has(> .celos-edit-pill) {
+	padding-bottom: 72px;
+}
+@media (max-width: 600px) {
+	body:has(> .celos-edit-pill) {
+		padding-bottom: 120px;
+	}
+	.celos-edit-pill a.celos-edit-main {
+		padding: 8px 12px;
+	}
+}

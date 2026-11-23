@@ -1,0 +1,70 @@
+/* CELOS Admin: the folder picker (opened from "In folder: …" under the title). */
+.celos-picker .components-modal__content {
+	padding-bottom: 16px;
+}
+.celos-picker-intro {
+	margin-top: 0;
+	color: #3c434a;
+	max-width: 36em;
+}
+.celos-picker-list {
+	list-style: none;
+	margin: 12px 0 0;
+	padding: 0;
+	max-height: min(50vh, 420px);
+	overflow-y: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+.celos-picker-list li {
+	margin: 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+.celos-picker-list li:last-child {
+	border-bottom: 0;
+}
+.celos-picker .components-button.celos-picker-row {
+	display: flex;
+	width: 100%;
+	height: auto;
+	min-height: 44px;
+	padding: 8px 12px;
+	gap: 10px;
+	align-items: center;
+	justify-content: flex-start;
+	text-align: left;
+	border-radius: 0;
+	color: #1e1e1e;
+}
+.celos-picker .components-button.celos-picker-row:hover {
+	background: #eef6ee;
+}
+.celos-picker .components-button.celos-picker-row.is-current {
+	background: #f6f7f7;
+	opacity: 1;
+}
+.celos-picker-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.celos-picker-label {
+	font-size: 14px;
+	font-weight: 600;
+	white-space: normal;
+}
+.celos-picker-sub {
+	font-size: 12px;
+	color: #50575e;
+	white-space: normal;
+}
+.celos-picker-here {
+	margin-left: auto;
+	font-size: 12px;
+	color: #3f6e3f;
+	font-weight: 600;
+}
+.celos-picker-status {
+	margin: 12px 0 0;
+	color: #50575e;
+}

@@ -1,0 +1,47 @@
+/* CELOS Admin: the "Simple mode" switch in the admin bar. */
+#wpadminbar #wp-admin-bar-celos-simple-mode .ab-icon::before {
+	content: "\f530"; /* dashicons-visibility */
+	top: 2px;
+}
+#wpadminbar #wp-admin-bar-celos-simple-mode.celos-is-on .ab-icon::before {
+	content: "\f155"; /* dashicons-star-filled */
+}
+#wpadminbar #wp-admin-bar-celos-simple-mode.celos-is-on > .ab-item {
+	background: #3f6e3f;
+	color: #fff;
+}
+#wpadminbar #wp-admin-bar-celos-simple-mode.celos-is-on > .ab-item .ab-icon::before {
+	color: #fff;
+}
+#wpadminbar #wp-admin-bar-celos-simple-mode.celos-is-on:hover > .ab-item,
+#wpadminbar #wp-admin-bar-celos-simple-mode.celos-is-on > .ab-item:focus {
+	background: #2c4f2c;
+	color: #fff;
+}
+
+/* Keep the switch on phones, as an icon. */
+@media screen and (max-width: 782px) {
+	#wpadminbar li#wp-admin-bar-celos-simple-mode {
+		display: block;
+	}
+	#wpadminbar #wp-admin-bar-celos-simple-mode > .ab-item {
+		width: 52px;
+		padding: 0;
+		text-align: center;
+		overflow: hidden;
+	}
+	#wpadminbar #wp-admin-bar-celos-simple-mode .ab-label {
+		display: none;
+	}
+	#wpadminbar #wp-admin-bar-celos-simple-mode .ab-icon {
+		margin: 0;
+		padding: 0;
+		width: 52px;
+		height: 46px;
+		text-align: center;
+	}
+	#wpadminbar #wp-admin-bar-celos-simple-mode .ab-icon::before {
+		font: normal 32px/1 dashicons;
+		top: 7px;
+	}
+}

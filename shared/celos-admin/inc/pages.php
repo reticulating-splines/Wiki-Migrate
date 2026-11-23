@@ -103,6 +103,7 @@ function page_row_html( $r, $folder, $kids = 0 ) {
 	} else {
 		echo '<span class="dashicons dashicons-media-default" aria-hidden="true"></span>';
 	}
+	echo '<span class="celos-row-name">';
 	if ( $r->can_edit ) {
 		printf( '<a href="%s">%s</a>', esc_url( edit_url( $r->ID ) ), esc_html( $r->title ) );
 	} else {
@@ -118,7 +119,7 @@ function page_row_html( $r, $folder, $kids = 0 ) {
 	if ( $r->is_sidebar ) {
 		printf( ' <span class="celos-badge celos-badge-sidebar" title="%s">%s</span>', esc_attr__( 'Shown inside other pages, e.g. as a sidebar', 'celos-admin' ), esc_html__( 'Sidebar box', 'celos-admin' ) );
 	}
-	echo '</span>';
+	echo '</span></span>';
 	printf(
 		'<span class="celos-row-folder">%s</span>',
 		$folder ? esc_html( $folder ) : '<span class="celos-muted">' . esc_html__( 'Top level', 'celos-admin' ) . '</span>'
@@ -240,11 +241,11 @@ function render_pages() {
 
 			echo '<div class="celos-tree" data-celos-tree>';
 			if ( $loose ) {
-				echo '<details class="celos-folder celos-folder-top" data-id="0" open><summary><div class="celos-row celos-row-pseudo"><span class="celos-row-title"><span class="dashicons dashicons-admin-home" aria-hidden="true"></span>';
+				echo '<details class="celos-folder celos-folder-top" data-id="0"><summary><div class="celos-row celos-row-pseudo"><span class="celos-row-title"><span class="dashicons dashicons-admin-home" aria-hidden="true"></span><span class="celos-row-name">';
 				esc_html_e( 'Main pages (top level, not in a folder)', 'celos-admin' );
 				/* translators: %d: number of pages. */
 				printf( ' <span class="celos-count">%s</span>', esc_html( sprintf( _n( '%d page', '%d pages', count( $loose ), 'celos-admin' ), count( $loose ) ) ) );
-				echo '</span></div></summary><div class="celos-folder-body">';
+				echo '</span></span></div></summary><div class="celos-folder-body">';
 				foreach ( $loose as $id ) {
 					page_row_html( $rows[ $id ], '' );
 				}

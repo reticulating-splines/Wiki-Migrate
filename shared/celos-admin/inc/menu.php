@@ -76,9 +76,21 @@ function simple_menu() {
 
 	// Calm submenus.
 	if ( isset( $submenu['edit.php?post_type=page'] ) ) {
-		$submenu['edit.php?post_type=page'] = array(
-			array( __( 'All pages (folders)', 'celos-admin' ), 'edit_pages', 'edit.php?post_type=page' ),
-			array( __( 'Add a page', 'celos-admin' ), 'edit_pages', 'post-new.php?post_type=page' ),
+		// Keep the registered folder screen entry (WordPress checks access against it).
+		$folders = null;
+		foreach ( $submenu['edit.php?post_type=page'] as $item ) {
+			if ( 'celos-pages' === ( $item[2] ?? '' ) ) {
+				$folders    = $item;
+				$folders[0] = __( 'All pages', 'celos-admin' );
+			}
+		}
+		$submenu['edit.php?post_type=page'] = array_values(
+			array_filter(
+				array(
+					$folders ? $folders : array( __( 'All pages', 'celos-admin' ), 'edit_pages', 'edit.php?post_type=page' ),
+					array( __( 'Add a page', 'celos-admin' ), 'edit_pages', 'post-new.php?post_type=page' ),
+				)
+			)
 		);
 	}
 	if ( isset( $submenu['upload.php'] ) ) {

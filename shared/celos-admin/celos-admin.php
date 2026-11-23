@@ -52,3 +52,4 @@ require_once __DIR__ . '/inc/frontend.php';
 require_once __DIR__ . '/inc/editor.php';
 require_once __DIR__ . '/inc/patterns.php';
 require_once __DIR__ . '/inc/polish.php';
+require_once __DIR__ . '/inc/login.php';
