@@ -2,12 +2,16 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "celos/page-sidebar",
-	"title": "Page's own sidebar",
+	"title": "Page's wiki slot",
 	"category": "theme",
 	"icon": "align-pull-right",
-	"description": "Shows the sidebar page linked to the current page (PmWiki's Page-Sidebar, Group.Sidebar or DepartmentSidebar). Edit that sidebar page to change what appears.",
+	"description": "Shows the wiki page linked to the current page for this slot: its sidebar, its folder's tabs, related folders and so on (the old skin found these by name, e.g. Group.Sidebar). Edit that page to change what appears.",
 	"textdomain": "celos",
-	"attributes": { "slot": { "type": "string", "enum": [ "left", "right" ], "default": "right" } },
+	"attributes": {
+		"slot": { "type": "string", "default": "sidebar_right" },
+		"heading": { "type": "string", "default": "" },
+		"box": { "type": "boolean", "default": true }
+	},
 	"usesContext": [ "postId" ],
 	"supports": { "html": false },
 	"render": "file:./render.php"

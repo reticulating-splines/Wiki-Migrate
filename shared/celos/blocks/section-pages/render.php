@@ -9,6 +9,20 @@ $celos_id = $block->context['postId'] ?? get_queried_object_id();
 if ( ! $celos_id || 'page' !== get_post_type( $celos_id ) ) {
 	return;
 }
+// The wiki's own list for this folder (Group.DocumentList, Group.ArticleList), if it has one.
+$celos_own = celos_render_slot( $celos_id, 'folder_contents' );
+if ( '' !== $celos_own ) {
+	printf(
+		'<nav %s><h2 class="celos-box-title">%s</h2>%s</nav>',
+		get_block_wrapper_attributes( array( 'class' => 'celos-box celos-folder-contents', 'aria-label' => esc_attr( $attributes['heading'] ) ) ),
+		esc_html( $attributes['heading'] ),
+		$celos_own // phpcs:ignore WordPress.Security.EscapeOutput -- rendered block content.
+	);
+	return;
+}
+if ( ! get_option( 'celos_auto_folder_contents', 1 ) ) {
+	return; // this site's folders only list pages the wiki itself listed
+}
 $celos_anc  = get_post_ancestors( $celos_id );
 $celos_root = $celos_anc ? end( $celos_anc ) : $celos_id;
 $celos_kids = get_pages(

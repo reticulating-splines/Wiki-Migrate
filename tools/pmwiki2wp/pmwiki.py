@@ -24,6 +24,7 @@ A Ref is a dict: {"kind": "page"|"upload"|"url"|"anchor", ...}
 """
 from __future__ import annotations
 
+import html
 import os
 import re
 from dataclasses import dataclass, field
@@ -356,8 +357,8 @@ INLINE_RE = re.compile(
   | (?P<bi>''''')
   | (?P<b>''')
   | (?P<i>'')
-  | (?P<smallo>\[--?) | (?P<smallc>--?\])
-  | (?P<bigo>\[\+\+?) | (?P<bigc>\+\+?\])
+  | (?P<smallo>\[-{1,3}) | (?P<smallc>-{1,3}\])
+  | (?P<bigo>\[\+{1,3}) | (?P<bigc>\+{1,3}\])
   | (?P<br>\\\\\\?)
   | (?P<style>%(?P<stylev>[a-zA-Z][\w\s=#'".:,;()-]*?|)%)
   | (?P<upload>(?:Uploads|Attach|Path|[A-Z][A-Za-z0-9]*-[A-Z][A-Za-z0-9-]*):[^\s|\]'"<>%(]+)
@@ -397,6 +398,8 @@ class InlineParser:
         def text(v):
             if not v:
                 return
+            if "&" in v:  # PmWiki passed HTML entities (&eacute; &#8203;) straight to the browser
+                v = html.unescape(v)
             c = cur()
             if c and c[-1]["t"] == "text":
                 c[-1]["v"] += v
@@ -452,6 +455,8 @@ class InlineParser:
                     open_("color", color=w0.split("=", 1)[1].strip("'\""))
                 # center/lfloat/rfloat/block/img/item etc. are layout-only here
             elif g == "upload":
+                if "{$" in m.group():
+                    continue  # a skin/page variable path (e.g. {$SkinDirUrl}/magnify.gif)
                 pfx = m.group().split(":", 1)[0]
                 if pfx not in ("Uploads", "Attach", "Path") and pfx.lower() not in SITE["intermap"]:
                     text(m.group())
@@ -539,18 +544,25 @@ class BlockParser:
     # Pre-process: strip things that never render
     def _prep(self, text: str) -> list[str]:
         t = text.replace("\r", "")
-        t = re.sub(r"\(:if\s+false\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S | re.I)
-        t = re.sub(r"\(:if\s+auth\s+\w+\s*:\).*?\(:if(?:end)?\s*:\)", "", t, flags=re.S | re.I)
+        # A hidden conditional runs to the next (:if...:) of any kind, as in PmWiki
+        # (authors also wrote "(:if end:)" and "(:ifend:)").
+        t = re.sub(r"\(:if\s+(?:false|auth\s+\w+)\s*:\).*?(?=\(:if|\Z)", "", t, flags=re.S | re.I)
         t = re.sub(r"\(:if[^:]*:\)", "", t, flags=re.I)
         t = re.sub(r"\(:ifend:\)", "", t, flags=re.I)
         t = re.sub(r"^(\s*)>>[^<\n]*<<[ \t]*(?=\S)", r"\1", t, flags=re.M)  # >>style<< text
         t = re.sub(r"\(:(title|description|keywords|input|comment|noleft|noright|nogroupheader|notitle|toc|notoc|quicktoc)[^)]*?:\)", "", t)
         t = re.sub(r"\[\[<<\]\]", "\n", t)
+        t = re.sub(r"\[\[([^\]|]+)\|\[(\+\+?|--?)([^\]]*)\]\](\+\+?|--?)\]", r"[\2[[\1|\3]]\4]", t)
+        # search boxes -> one search block
+        t = re.sub(r"\(:(googlesearch|wikisearch|searchbox)[^)\n]*?:\)", "\n(:celos-search:)\n", t)
         t = re.sub(r"\(:/?imagebox[^)\n]*?:\)", "\n", t)
         t = re.sub(r"""\(:scriptedlink\b[^)\n]*?text=(['"])(.*?)\1[^)\n]*?:\)""", r"\2", t)
         # a block directive that starts a line with text after it: split the line
         t = re.sub(r"^(\s*\(:(?:block-divider|block-spacer|item-divider|announce-block|document-block|letter|/letter|/announce|/document|pane|paneend|cell|cellnr|tableend|crossbar-\w+|/crossbar|sidebar-[\w-]+|/sidebar|html|htmlend)[^)\n]*?:\))[ \t]*(\S)", r"\1\n\2", t, flags=re.M)
         t = re.sub(r"(?<=\S)[ \t]*\(:[\w/-]+[^)\n]*?:\)", "", t)
+        t = re.sub(r"(?<!')'{4}(?!')", "", t)  # emphasis left empty once a directive inside it is gone
+        # [[''[-target|label-]'']]: formatting typed inside the link brackets goes outside them
+        t = re.sub(r"\[\[((?:''+|\[[-+]{1,2})+)([^|\]]+)\|([^\]]*?)((?:[-+]{1,2}\]|''+)+)\]\]", r"\1[[\2|\3]]\4", t)
         t = re.sub(r"\[@(.*?)@\]", lambda m: "[=" + m.group(1) + "=]", t, flags=re.S)
         # join continuation lines ending with a single backslash
         t = re.sub(r"(?<!\\)\\\n", " ", t)
@@ -628,10 +640,27 @@ class BlockParser:
                 flush()
                 if name in ("block-spacer",):
                     continue
+                if name == "celos-search":
+                    if not getattr(self, "_searched", False):
+                        out().append({"t": "search"})
+                        self._searched = True
+                    continue
                 if name in ("block-divider", "section-divider", "section-divider-low", "item-divider"):
                     out().append({"t": "sep"})
                 elif name == "html":
                     htmlbuf = []
+                elif name == "slideshow":
+                    push({"t": "group", "style": "slideshow", "children": [], "_n": 0})
+                elif name == "slide":
+                    show = next((n for n in reversed(stack) if n.get("style") == "slideshow"), None)
+                    if show is not None:
+                        show["_n"] += 1
+                    # a slideshow shows its first slide; the rest were rotating alternates
+                    push({"t": "group", "style": "skip" if show is not None and show["_n"] > 1 else "slide", "children": []})
+                elif name == "slideend":
+                    pop(lambda n: n.get("style") in ("slide", "skip"))
+                elif name == "slideshowend":
+                    pop(lambda n: n.get("style") == "slideshow")
                 elif name.startswith("crossbar-"):
                     push({"t": "group", "style": "crossbar", "variant": name.split("-", 1)[1], "children": []})
                 elif name == "/crossbar":
@@ -670,8 +699,8 @@ class BlockParser:
                 elif name in GROUP_CLOSE:
                     pop(lambda n: n.get("style") == GROUP_CLOSE[name])
                 elif name == "tabs":
-                    labels = re.match(r"'([^']*)'", args)
-                    labels = [x.strip() for x in labels.group(1).split(",")] if labels else []
+                    labels = re.match(r"""(['"])(.*?)\1""", args)
+                    labels = [x.strip() for x in labels.group(2).split(",")] if labels else []
                     push({"t": "group", "style": "tabs", "labels": labels, "children": [], "_pane": 0})
                 elif name == "pane":
                     tabs = next((n for n in reversed(stack) if n.get("style") == "tabs"), None)
@@ -736,10 +765,14 @@ class BlockParser:
             if hm:
                 flush()
                 content = hm.group(2).strip()
+                dv = re.match(r"^%block\s+section-?divider-?([a-z]*)[^%]*%", content, re.I)
                 content = re.sub(r"^%[^%]*%", "", content)
                 if content:
-                    out().append({"t": "heading", "level": len(hm.group(1)),
-                                  "c": self.inl.parse(content)})
+                    node = {"t": "heading", "level": len(hm.group(1)), "c": self.inl.parse(content)}
+                    if dv:
+                        d = dv.group(1).lower()
+                        node["divider"] = d if d in ("major", "high", "mid", "low") else "low"
+                    out().append(node)
                 continue
             if re.match(r"^-{4,}\s*$", stripped):
                 flush()
@@ -807,10 +840,24 @@ class BlockParser:
         if m:
             align = m.group(1).lower()
             txt = txt[m.end():]
-        txt = re.sub(r"^->\s*", "", txt)
+        txt = re.sub(r"^-+[<>]\s*", "", txt)  # PmWiki indents (->, -->, -<)
         # %block rframe% applied to a paragraph that starts with an image
-        bm = re.match(r"^%block\s+([lr]?frame|[lr]float)%\s*", txt)
+        bm = re.match(r"^%block\s+([lr]?frame|[lr]float|center)(?:\s[^%]*)?%\s*", txt) \
+            or re.match(r"^()(?=\[\[[^|\]]+\|\s*(?:Uploads|Attach|Path|[A-Z][A-Za-z0-9]*-[A-Za-z][\w-]*):[^\]]+\]\]\s*\|)", txt)
         if bm:
+            # [%block rframe%][[target|Uploads:pic.jpg]] | caption  -> linked, captioned image
+            lm = re.match(r"^\[\[([^|\]]+)\|\s*((?:Uploads|Attach|Path|[A-Z][A-Za-z0-9]*-[A-Za-z][\w-]*):[^\]\s|]+|https?://\S+?\.(?:jpe?g|png|gif))\s*\]\]\s*(?:\|\s*(.*))?$",
+                          txt[bm.end():], re.I)
+            if lm and is_image_ref(classify_url(lm.group(2), self.page.group)):
+                cls = (bm.group(1) or "").lower()
+                node = {"t": "image", "src": classify_url(lm.group(2), self.page.group),
+                        "align": "right" if cls in ("rframe", "rfloat") else "left" if cls in ("lframe", "lfloat") else "center" if cls == "center" else None,
+                        "href": classify_url(lm.group(1).strip().replace("(", "").replace(")", ""), self.page.group)}
+                cap = re.sub(r"^%[^%]*%", "", (lm.group(3) or "").strip()).strip()
+                if cap:
+                    node["caption"] = self.inl.parse(cap)
+                out.append(node)
+                return
             im = IMG_LINE.match(f"%{bm.group(1)}%" + txt[bm.end():])
             if im:
                 out.append(self._image(im))

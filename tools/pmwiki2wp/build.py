@@ -196,24 +196,35 @@ def structure(pages, titles, cfg, folders):
             "title": titles[name], "lead": getattr(p, "lead_level", None), "status": "private" if p.private else "publish",
             "menu_order": order.get(name, 1000), "ctime": p.ctime, "mtime": p.time,
         }
-    if cfg.get("page_sidebars"):
-        # FoldersCMS skin: right column shows {FullName}-Sidebar, else {Group}.Sidebar;
-        # left column shows {DefaultGroup}.DepartmentSidebar of the page's wiki.
-        dgs = {w["prefix"]: w["default_group"] for w in cfg["wikis"]}
-        side_names = {}
-        for name, m in model.items():
-            wk, nm = pmwiki.split_key(name)
-            right = next((k for k in (pmwiki.pkey(wk, nm + "-Sidebar"), pmwiki.pkey(wk, m["group"] + ".Sidebar"))
-                          if k in model), None)
-            left = pmwiki.pkey(wk, dgs.get(wk, "Main") + ".DepartmentSidebar")
-            m["sidebar_right"] = right
-            m["sidebar_left"] = left if left in model else None
-            for k in (right, m["sidebar_left"]):
-                if k:
-                    side_names[k] = True
-        for k in side_names:
-            model[k]["is_sidebar"] = True
-            model[k]["sidebar_right"] = model[k]["sidebar_left"] = None
+    # Layout "slots": wiki pages the old skin pulled into fixed places around a
+    # page, found by naming convention. Defaults follow the FoldersCMS skin;
+    # Dufferin's department skin sets its own in site-config.json ("slots").
+    slots = cfg.get("slots")
+    if slots is None:
+        slots = {
+            "folder_contents": ["{Group}.DocumentList"],
+            "sidebar_right": ["{FullName}-Sidebar", "{Group}.DocumentSidebar"],
+            "sidebar_left": ["{FullName}-SiteSidebar", "{Group}.SiteSidebar", "{FullName}-FolderSidebar", "{Group}.FolderSidebar"],
+        }
+        if cfg.get("page_sidebars"):
+            slots["sidebar_right"] = ["{FullName}-Sidebar", "{Group}.Sidebar"]
+            slots["sidebar_left"] = ["{DefaultGroup}.DepartmentSidebar"]
+    dgs = {w["prefix"]: w["default_group"] for w in cfg["wikis"]}
+    used = set()
+    for name, m in model.items():
+        wk, nm = pmwiki.split_key(name)
+        vals = {"FullName": nm, "Group": m["group"], "DefaultGroup": dgs.get(wk, "Main")}
+        m["slots"] = {}
+        for slot, patterns in slots.items():
+            for pat in patterns:
+                k = pmwiki.pkey(wk, pat.format(**vals))
+                if k in model and k != name:
+                    m["slots"][slot] = k
+                    used.add(k)
+                    break
+    for k in used:
+        model[k]["is_sidebar"] = True
+        model[k]["slots"] = {}
     return model
 
 

@@ -214,9 +214,15 @@ switch ( $phase ) {
 				array( 'ID' => $id )
 			);
 			$pm = $site['pages'][ $name ];
-			foreach ( array( 'sidebar_right', 'sidebar_left' ) as $slot ) {
-				$sid = ! empty( $pm[ $slot ] ) && isset( $pmap[ $pm[ $slot ] ] ) ? $pmap[ $pm[ $slot ] ]['id'] : 0;
-				$sid ? update_post_meta( $id, "_celos_$slot", $sid ) : delete_post_meta( $id, "_celos_$slot" );
+			foreach ( array_keys( get_post_meta( $id ) ) as $mk ) {
+				if ( 0 === strpos( $mk, '_celos_slot_' ) || 0 === strpos( $mk, '_celos_sidebar_' ) ) {
+					delete_post_meta( $id, $mk );
+				}
+			}
+			foreach ( $pm['slots'] ?? array() as $slot => $skey ) {
+				if ( isset( $pmap[ $skey ] ) ) {
+					update_post_meta( $id, '_celos_slot_' . sanitize_key( $slot ), $pmap[ $skey ]['id'] );
+				}
 			}
 			! empty( $pm['is_sidebar'] ) ? update_post_meta( $id, '_celos_is_sidebar', 1 ) : delete_post_meta( $id, '_celos_is_sidebar' );
 			clean_post_cache( $id );
@@ -259,7 +265,11 @@ switch ( $phase ) {
 		if ( ! empty( $cfg['style'] ) ) {
 			update_option( 'celos_style', $cfg['style'] );
 		}
+		update_option( 'celos_auto_folder_contents', empty( $cfg['folder_contents_auto'] ) && isset( $cfg['folder_contents_auto'] ) ? 0 : 1 );
 		update_option( 'celos_front_style', sanitize_html_class( (string) ( $cfg['front_style'] ?? '' ) ) );
+		// The old home page showed no title bar unless its text began with a heading.
+		$home_meta = $site['pages'][ $site['home'] ] ?? array();
+		update_option( 'celos_hide_front_title', empty( $home_meta['lead'] ) ? 1 : 0 );
 
 		$title_of = function ( $name ) use ( $pmap ) {
 			return isset( $pmap[ $name ] ) ? get_the_title( $pmap[ $name ]['id'] ) : null;
@@ -381,13 +391,15 @@ switch ( $phase ) {
 				'menu_order'   => 9999,
 			)
 		);
-		$left = '<!-- wp:celos/section-pages /-->' . "\n\n"
+		$fc_title = $cfg['folder_contents_title'] ?? '';
+		$left     = '<!-- wp:celos/section-pages' . ( $fc_title ? ' ' . wp_json_encode( array( 'heading' => $fc_title ) ) : '' ) . ' /-->' . "\n\n"
+			. '<!-- wp:celos/page-sidebar ' . wp_json_encode( array( 'slot' => 'related', 'heading' => $cfg['related_title'] ?? 'Related folders' ) ) . ' /-->' . "\n\n"
 			. '<!-- wp:group {"className":"celos-box","layout":{"type":"default"}} -->' . "\n"
 			. '<div class="wp-block-group celos-box"><!-- wp:heading {"className":"celos-box-title"} -->' . "\n"
 			. '<h2 class="wp-block-heading celos-box-title">' . esc_html( $cfg['folders_title'] ?? 'Folders' ) . '</h2>' . "\n<!-- /wp:heading -->\n\n"
 			. '<!-- wp:navigation {"ref":' . $folders_id . ',"overlayMenu":"never","className":"celos-folders","layout":{"type":"flex","orientation":"vertical"}} /--></div>' . "\n<!-- /wp:group -->"
 			. "\n\n<!-- wp:paragraph {\"className\":\"celos-see-also\"} -->\n<p class=\"celos-see-also\">See also <a href=\"" . esc_url( get_permalink( $sm_id ) ) . "\">Site map</a></p>\n<!-- /wp:paragraph -->";
-		$left .= "\n\n" . '<!-- wp:celos/page-sidebar {"slot":"left"} /-->';
+		$left .= "\n\n" . '<!-- wp:celos/page-sidebar {"slot":"sidebar_left"} /-->';
 		if ( file_exists( "$export/sidebar_left.html" ) ) {
 			$left .= "\n\n" . file_get_contents( "$export/sidebar_left.html" );
 		}
@@ -409,8 +421,10 @@ switch ( $phase ) {
 			if ( $wiki_right ) {
 				$parts = array( $wiki_right ); // the wiki's own sidebar has the contact details
 			}
-			$parts[] = $box( 'Search', '<!-- wp:search {"label":"Search","showLabel":false,"placeholder":"Search this site","buttonText":"Search","buttonUseIcon":true} /-->' );
-			$right   = implode( "\n\n", $parts );
+			if ( false === strpos( $wiki_right, 'wp:search' ) ) {
+				$parts[] = $box( 'Search', '<!-- wp:search {"label":"Search","showLabel":false,"placeholder":"Search this site","buttonText":"Search","buttonUseIcon":true} /-->' );
+			}
+			$right = implode( "\n\n", $parts );
 		}
 		$right = preg_replace_callback(
 			'/\{\{(media|page):([^}]+)\}\}/',
@@ -428,7 +442,7 @@ switch ( $phase ) {
 			fn( $m ) => (string) ( $mmap[ 'upload:' . strtolower( $m[1] ) ]['id'] ?? 0 ),
 			$right
 		);
-		$right = '<!-- wp:celos/page-sidebar /-->' . "\n\n" . $right;
+		$right .= "\n\n" . '<!-- wp:celos/page-sidebar {"slot":"sidebar_right"} /-->';
 		if ( $right ) {
 			$part( 'sidebar-right', 'uncategorized', 'Right sidebar (contact)', $right );
 		}

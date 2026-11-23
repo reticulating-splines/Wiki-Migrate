@@ -18,7 +18,6 @@
   "common/wiki/shared.d/Site.InterMap"
  ],
  "static_files": true,
- "page_sidebars": true,
  "folders_title": "Departments",
  "folders": [
   {
@@ -271,5 +270,26 @@
  "home_image": {
   "file": "home/graphics/parkimg.gif",
   "alt": "Black-and-white drawing of Dufferin Grove Park: the bake oven, picnic tables, gardens, a stilt walker, the rink house, skaters, dogs and a campfire among the trees"
- }
+ },
+ "slots": {
+  "tabs": [
+   "{DefaultGroup}.Tabstrip"
+  ],
+  "folder_contents": [
+   "{Group}.ArticleList"
+  ],
+  "related": [
+   "{DefaultGroup}.SectionList"
+  ],
+  "sidebar_left": [
+   "{DefaultGroup}.DepartmentSidebar"
+  ],
+  "sidebar_right": [
+   "{FullName}-Sidebar",
+   "{Group}.Sidebar"
+  ]
+ },
+ "folder_contents_title": "Pages in this folder",
+ "related_title": "Related folders",
+ "style": "dufferin"
 }

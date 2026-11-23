@@ -3,8 +3,8 @@
  "hosts": [
   "celos.ca"
  ],
- "title": "CELOS",
- "tagline": "Centre for Local Research into Public Space",
+ "title": "Centre for Local Research into Public Space (CELOS)",
+ "tagline": "Research by ordinary people that is disciplined, critical, well-documented and public",
  "timezone": "America/Toronto",
  "contact_email": "mail@celos.ca",
  "extra_files": [
@@ -88,5 +88,6 @@
    "title": "Bechmann Webhosting",
    "parent": "ArchivedSites.FrontPage"
   }
- ]
+ ],
+ "folder_contents_auto": false
 }

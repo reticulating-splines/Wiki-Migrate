@@ -237,8 +237,12 @@ class Serializer:
                 a["level"] = level
             if anchor:
                 a["anchor"] = anchor
+            cls = "wp-block-heading"
+            if n.get("divider"):  # the wiki's %block section-divider-...% heading bars
+                a["className"] = f"is-divider-{n['divider']}"
+                cls += f" is-divider-{n['divider']}"
             idp = f' id="{attr(anchor)}"' if anchor else ""
-            return block("heading", a, f'<h{level}{idp} class="wp-block-heading">{body}</h{level}>')
+            return block("heading", a, f'<h{level}{idp} class="{cls}">{body}</h{level}>')
         if t == "sep":
             return block("separator", None, '<hr class="wp-block-separator has-alpha-channel-opacity"/>')
         if t == "list":
@@ -251,6 +255,9 @@ class Serializer:
             return self.columns(n)
         if t == "include":
             return self.include_cb(n) if self.include_cb else None
+        if t == "search":
+            return block("search", {"label": "Search", "showLabel": False, "placeholder": "Search this site",
+                                    "buttonText": "Search", "buttonUseIcon": True}, None)
         if t == "html":
             return block("html", None, n["html"])
         if t == "table":
@@ -324,10 +331,12 @@ class Serializer:
                                 f'<section role="tabpanel" tabindex="0" class="wp-block-tab-panel">{inner}</section>'))
             panels = block("tab-panels", None, '<div class="wp-block-tab-panels">' + "\n\n".join(ps) + "</div>")
             return block("tabs", None, f'<div class="wp-block-tabs">{tablist}\n\n{panels}</div>')
+        if style == "skip":
+            return None
         inner = self.blocks(n["children"])
         if not inner.strip():
             return None
-        if style == "pane":
+        if style in ("pane", "slideshow", "slide"):
             return inner
         cls = f"is-style-{style}"
         if n.get("variant"):

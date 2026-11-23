@@ -160,3 +160,50 @@ function celos_legacy_page( $map, $prefix, $name, $wikis ) {
 	}
 	return null;
 }
+
+/**
+ * Render the wiki page that fills one of a page's layout slots (sidebar,
+ * folder contents, department tabs ...), or '' when there is none. Links to
+ * the current page get aria-current; links to its ancestors get a class, so
+ * tab strips and menus can show where the reader is.
+ *
+ * @param int    $post_id Current page.
+ * @param string $slot    Slot name (sidebar_right, sidebar_left, folder_contents, related, tabs).
+ * @return string
+ */
+function celos_render_slot( $post_id, $slot ) {
+	$sid  = (int) get_post_meta( $post_id, '_celos_slot_' . $slot, true );
+	$side = $sid ? get_post( $sid ) : null;
+	if ( ! $side || 'publish' !== $side->post_status ) {
+		return '';
+	}
+	if ( ! isset( $GLOBALS['celos_include_stack'] ) ) {
+		$GLOBALS['celos_include_stack'] = array();
+	}
+	if ( in_array( $sid, $GLOBALS['celos_include_stack'], true ) ) {
+		return '';
+	}
+	$GLOBALS['celos_include_stack'][] = $sid;
+	$html                             = do_blocks( $side->post_content );
+	array_pop( $GLOBALS['celos_include_stack'] );
+	if ( ! trim( wp_strip_all_tags( $html, true ) ) && false === strpos( $html, '<img' ) ) {
+		return '';
+	}
+	$here = untrailingslashit( (string) wp_make_link_relative( get_permalink( $post_id ) ) );
+	$anc  = array_map( fn( $a ) => untrailingslashit( (string) wp_make_link_relative( get_permalink( $a ) ) ), get_post_ancestors( $post_id ) );
+	$html = preg_replace_callback(
+		'/<a href="([^"#]*)"/',
+		function ( $m ) use ( $here, $anc ) {
+			$h = untrailingslashit( (string) wp_make_link_relative( $m[1] ) );
+			if ( $h === $here ) {
+				return $m[0] . ' aria-current="page"';
+			}
+			return in_array( $h, $anc, true ) ? $m[0] . ' class="is-current-ancestor"' : $m[0];
+		},
+		$html
+	);
+	if ( 'tabs' !== $slot && current_user_can( 'edit_post', $sid ) ) {
+		$html .= sprintf( '<p class="celos-sidebar-edit"><a href="%s">%s</a></p>', esc_url( get_edit_post_link( $sid ) ), esc_html__( 'Edit this', 'celos' ) );
+	}
+	return $html;
+}

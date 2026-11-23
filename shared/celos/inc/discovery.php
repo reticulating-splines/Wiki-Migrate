@@ -315,3 +315,17 @@ function celos_build_llms_txt() {
 	$out[] = '- [Sitemap (XML)](' . home_url( '/wp-sitemap.xml' ) . ')';
 	return html_entity_decode( implode( "\n", $out ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . "\n";
 }
+
+/**
+ * Home page title: kept as the page's <h1> for screen readers and search
+ * engines, but hidden on screen when the old home page showed none.
+ */
+add_filter(
+	'render_block_core/post-title',
+	function ( $html ) {
+		if ( is_front_page() && get_option( 'celos_hide_front_title' ) ) {
+			$html = preg_replace( '/\bclass="/', 'class="screen-reader-text ', $html, 1 );
+		}
+		return $html;
+	}
+);
