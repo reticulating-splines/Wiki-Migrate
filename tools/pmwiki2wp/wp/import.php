@@ -174,6 +174,8 @@ function celos_import_policy_pages( $cfg ) {
 			? 'If you email us, we receive your email address and whatever you write. How we treat messages, and what we may publish, is explained in our <a href="' . esc_url( get_permalink( $policies[0] ) ) . '">' . esc_html( get_the_title( $policies[0] ) ) . '</a>.'
 			: 'If you email us, we receive your email address and whatever you write. We use it to reply, and we do not sell or share email addresses.'
 	);
+	$p .= pm_h2( 'AI' );
+	$p .= pm_p( "$site does not use what it collects about visitors, or anything you send us, to train AI, and does not give or sell it to anyone who does." );
 	$p .= pm_h2( 'Editors' );
 	$p .= pm_p( 'People who edit this site sign in. Signing in sets a cookie in their browser so they stay signed in; visitors who don’t sign in never get it.' );
 	$p .= pm_h2( 'Questions' );
@@ -188,8 +190,11 @@ function celos_import_policy_pages( $cfg ) {
 	$m .= pm_h2( 'Moving to WordPress' );
 	$m .= pm_p( "In 2026 the site moved to <a href=\"https://wordpress.org/\">WordPress</a>, the free, open-source publishing system, so that it is easier to keep up to date, works on phones, and meets current accessibility standards. The move was done by $wd." );
 	$m .= pm_p( 'Nothing was rewritten. Every page was converted automatically from the wiki’s own files, keeping its text, photos, documents and links, and the old wiki addresses still lead to the same pages here. The design follows the old site’s look as closely as it can.' );
-	$code = ! empty( $cfg['source_url'] ) ? ' They are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
-	$m .= pm_p( "The conversion tools and the site’s design were written with <a href=\"https://www.anthropic.com/claude\">Claude</a>, an AI assistant made by Anthropic, working under the direction of $wd.$code" );
+	$code = ! empty( $cfg['source_url'] ) ? ' The conversion tools are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
+	$m .= pm_h2( 'AI' );
+	$m .= pm_p( "The technical work of the move was AI-assisted: $wd used an AI coding assistant to help write the programs that converted the wiki and the code for the site’s design.$code" );
+	$m .= pm_p( "No content on $site was written by AI. Every article, note, photo and document comes from the original wiki, written by people, and was copied across unchanged. Only the short notices about privacy, accessibility and how the site was made were drafted with AI help, and they were checked by a person." );
+	$m .= pm_p( "$site does not use its visitors’ information, or anything you send us, to train AI, and does not give or sell it to anyone who does." );
 	$m .= pm_h2( 'What runs it' );
 	$m .= pm_ul(
 		array(
