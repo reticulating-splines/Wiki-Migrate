@@ -390,3 +390,30 @@ body.celos-front-chalkboard .celos-tabs .wp-block-navigation__responsive-contain
 /* Footer: "A project of CELOS · Accessibility · Privacy · Site map" */
 .celos-footer-links { margin: 0; font-size: var(--wp--preset--font-size--small); }
 .celos-footer-links a { display: inline-block; min-height: 24px; line-height: 24px; }
+
+/* ---------- FoldersCMS folder lists: "Folder contents" and "Folders" ----------
+   As on the old wikis: dark grey links (underlined on hover), a small square
+   bullet, the current page highlighted in pale yellow, and a page or folder
+   icon in the box title. Dufferin has its own look. */
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-box:has(.celos-folders)) > .celos-box-title::before {
+	content: ""; display: inline-block; width: 1.25rem; height: 1.25rem; margin: -0.2rem 0.4rem 0 0; vertical-align: middle;
+	background: url(icons/page.svg) center / contain no-repeat;
+}
+body:not(.celos-style-dufferin) .celos-box:has(.celos-folders) > .celos-box-title::before { background-image: url(icons/folder.svg); }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li { position: relative; padding-left: 0.85rem; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li::before {
+	content: ""; position: absolute; left: 0; top: 0.6em; width: 3px; height: 3px;
+	border: 2px solid #22228a; background: #fff;
+}
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li.is-nested { padding-left: 1.6rem; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li.is-nested::before { left: 0.75rem; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a { color: #333; text-decoration: none; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a:hover,
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a:focus-visible { text-decoration: underline; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li.is-section-root > a { font-weight: 400; }
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a[aria-current] {
+	font-weight: 400; color: #111; background: #ffffcf; box-shadow: 0 0 0 2px #ffffcf;
+}
+/* core/navigation forces color: inherit with a doubled class; match it. */
+body:not(.celos-style-dufferin) .celos-folders a.wp-block-navigation-item__content.wp-block-navigation-item__content { color: #333; }
+body:not(.celos-style-dufferin) .celos-folders a.wp-block-navigation-item__content.wp-block-navigation-item__content[aria-current] { color: #111; }
