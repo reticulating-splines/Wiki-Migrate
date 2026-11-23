@@ -15,7 +15,7 @@ cat > "$SITE/wordpress/.wp-env.json" <<JSON
   "phpVersion": "8.3",
   "port": $PORT,
   "testsPort": $((PORT + 1)),
-  "themes": ["$(rel "${THEME:-$TOOLS/theme}")"],
+  "themes": ["$(rel "${THEME:-$TOOLS/theme}")"],$( [ -d "$TOOLS/../../shared/celos-admin" ] && printf '\n  "plugins": ["%s"],' "$(rel "$(cd "$TOOLS/../../shared/celos-admin" && pwd)")" )
   "mappings": {
     "wp-content/migration": "../export",
     "wp-content/pmwiki-src": "../$SOURCE",

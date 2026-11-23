@@ -193,6 +193,8 @@ switch ( $phase ) {
 
 	// ------------------------------------------------------------------
 	case 'content':
+		// Imports are not edits: keep them out of each page's revision history.
+		add_filter( 'wp_revisions_to_keep', '__return_zero' );
 		global $wpdb;
 		$site    = pm_json( "$export/site.json" );
 		$content = pm_json( "$export/content.json" );
