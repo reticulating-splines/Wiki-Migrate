@@ -21,10 +21,14 @@ wp plugin is-installed koko-analytics >/dev/null 2>&1 || wp plugin install koko-
 wp plugin activate koko-analytics >/dev/null
 wp option update koko_analytics_settings '{"tracking_method":"fingerprint","exclude_user_roles":["administrator","editor"],"exclude_ip_addresses":[],"prune_data_after_months":0,"default_view":"last_28_days","is_dashboard_public":0,"component_order":[]}' --format=json >/dev/null
 run media
+# Shrink oversized PDFs and photos, then store identical files once.
+PORT=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["port"])' "$SITE/wordpress/.wp-env.json")
+UPLOADS="$(dirname "$(grep -l "WP_ENV_PORT:-$PORT}:80" ~/.wp-env/*/docker-compose.yml | head -1)")/WordPress/wp-content/uploads"
+python3 -I "$TOOLS/shrink.py" pdfs "$UPLOADS" "$SITE/export/pdf-optimized.json"
 run optimize
+python3 -I "$TOOLS/shrink.py" dedupe "$UPLOADS"
 run pages
 python3 -I "$TOOLS/build.py" content "$SITE"
 run content
 run site
-PORT=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["port"])' "$SITE/wordpress/.wp-env.json")
 echo "Done: http://localhost:$PORT/"

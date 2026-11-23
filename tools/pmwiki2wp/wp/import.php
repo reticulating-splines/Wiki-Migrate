@@ -441,6 +441,15 @@ switch ( $phase ) {
 			}
 		}
 		pm_write( "$export/optimized.json", $manifest );
+		// Files shrunk outside WordPress (shrink.py pdfs): keep the recorded sizes right.
+		foreach ( $att as $rel => $aid ) {
+			$meta = wp_get_attachment_metadata( $aid );
+			$file = "$base/$rel";
+			if ( is_array( $meta ) && isset( $meta['filesize'] ) && file_exists( $file ) && (int) $meta['filesize'] !== filesize( $file ) ) {
+				$meta['filesize'] = filesize( $file );
+				wp_update_attachment_metadata( $aid, $meta );
+			}
+		}
 		WP_CLI::success( sprintf( '%d photos compressed: %.1f MB → %.1f MB.', $n, $before / 1048576, $after / 1048576 ) );
 		break;
 
