@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>From the wiki to WordPress</title>
+<link rel="stylesheet" href="guide.css"></head>
+<body>
+<header>
+  <h1>From the wiki to WordPress</h1>
+  <p>What's the same, what's different · for Jutta and Maysan</p>
+</header>
+<p class="intro">Same site, same pages, same folders, same addresses. The difference: there's no markup to learn. You type on the page as it will look.</p>
+
+<div class="compare">
+  <div>
+    <div class="label">Before · the wiki</div>
+    <ol>
+      <li>Click <b class="ui">Edit Page</b>.</li>
+      <li>Type in the markup box.</li>
+      <li>Fill in <b class="ui">Author</b>.</li>
+      <li>Click <b class="ui">Publish</b>.</li>
+    </ol>
+    <div class="shot" data-crop="0.27 0.12 0.73 0.62"><img src="img/wiki-edit.png" alt="The wiki's edit box for Withrow Park"></div>
+  </div>
+  <div>
+    <div class="label">Now · WordPress (Simple mode)</div>
+    <ol>
+      <li>Click <b class="ui">✎ Edit this page</b>.</li>
+      <li>Type on the page itself.</li>
+      <li>No author box: you're signed in, so it knows it's you.</li>
+      <li>Click <b class="ui">Save changes</b>.</li>
+    </ol>
+    <div class="shot" data-crop="0.22 0 1 0.42"><img src="img/simple-edit.png" alt="The same page in the WordPress editor"></div>
+  </div>
+</div>
+
+<table class="cheat">
+  <thead><tr><th>On the wiki you…</th><th>In WordPress you…</th></tr></thead>
+  <tbody>
+    <tr><td>clicked <b class="ui">Edit Page</b> in the sidebar</td><td>click <b class="ui">✎ Edit this page</b> at the bottom right (or add <code>?action=edit</code> to the address, as before)</td></tr>
+    <tr><td>shared links like <code>wiki.php?n=Group.Page</code></td><td>nothing to do: old links forward to the page's new address</td></tr>
+    <tr><td>typed <code>!! Heading</code></td><td>select the line and pick <b class="ui">Heading</b> from the block-type button, or type <code>!!</code> and a space as before</td></tr>
+    <tr><td>typed <code>* item</code> or <code># item</code></td><td>type <code>*</code> and a space, or <code>1.</code> and a space, for a list</td></tr>
+    <tr><td>typed <code>----</code></td><td>type <code>---</code> and press <kbd>Enter</kbd> for a dividing line</td></tr>
+    <tr><td>typed <code>'''bold'''</code> or <code>''italic''</code></td><td>select the words and click <b class="ui">B</b> or <b class="ui"><i>I</i></b> in the top bar (or <kbd>⌘B</kbd> / <kbd>⌘I</kbd>; <kbd>Ctrl</kbd> on Windows)</td></tr>
+    <tr><td>typed <code>[[Page name]]</code></td><td>type <code>[[</code> and the start of the name, then pick the page</td></tr>
+    <tr><td>typed <code>[[https://… | text]]</code></td><td>select the text, click <b class="ui">🔗</b> (or <kbd>⌘K</kbd>), paste the address</td></tr>
+    <tr><td>uploaded with <code>Attach:</code></td><td>drag the photo or PDF onto the page</td></tr>
+    <tr><td>used groups (<code>Group.Page</code>) and <b class="ui">Make new Page</b></td><td>use folders: <b class="ui">Pages › Add page inside</b></td></tr>
+    <tr><td>used <code>(:include …:)</code></td><td>use the <b class="ui">Include page</b> block (<b class="ui">Add</b>, search “include”)</td></tr>
+    <tr><td>checked <b class="ui">Recent Changes</b></td><td>look at <b class="ui">Home › Recent changes</b>: who changed what, with <b class="ui">Undo last change</b></td></tr>
+    <tr><td>looked at <b class="ui">Page History</b></td><td>click <b class="ui">History</b> at the bottom right of any page</td></tr>
+  </tbody>
+</table>
+<script src="crop.js"></script>
+</body></html>

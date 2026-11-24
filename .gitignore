@@ -7,6 +7,9 @@
 !/tools/
 !/shared/
 !/examples/
+!/guides/
 __pycache__/
 *.pyc
 .DS_Store
+# Built guide PDFs stay local (rebuild with guides/src/build.js).
+/guides/*.pdf
