@@ -68,3 +68,34 @@
 	margin: 12px 0 0;
 	color: #50575e;
 }
+
+/*
+ * Top toolbar with "Show button text labels" on (always on in Simple mode).
+ * Core spells out every block-tool button ("Align text", "Move up / Move down",
+ * "Options"...), so on a 1024-1366px screen the block tools run under the
+ * "Hide block tools" button and the right-hand buttons. Inside the block tools,
+ * show the icons instead (each still has its name as a tooltip and for screen
+ * readers); the block-type button keeps its words ("Heading 4"), and the
+ * page-level buttons (Add, Undo, Save changes...) keep their labels.
+ */
+.show-icon-labels .editor-collapsible-block-toolbar .components-button.has-icon:not(.block-editor-block-switcher *) {
+	width: auto;
+	min-width: 36px;
+	padding-left: 6px;
+	padding-right: 6px;
+	justify-content: center;
+}
+.show-icon-labels .editor-collapsible-block-toolbar .components-button.has-icon:not(.block-editor-block-switcher *) svg {
+	display: block;
+}
+.show-icon-labels .editor-collapsible-block-toolbar .components-button.has-icon:not(.block-editor-block-switcher *)::after {
+	content: none;
+}
+.show-icon-labels .editor-collapsible-block-toolbar .block-editor-block-mover-button.has-icon {
+	min-width: 24px;
+	padding: 0;
+}
+/* Simple mode: "Hide block tools" only swaps the block tools for the page title; drop it. */
+.celos-simple .editor-collapsible-block-toolbar__toggle {
+	display: none;
+}
