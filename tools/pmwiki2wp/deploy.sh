@@ -4,7 +4,8 @@
 #
 # Replaces the remote database, uploads, the celos theme and the celos-admin
 # plugin, and installs Koko Analytics (its local test visits are cleared); keeps the remote
-# wp-config.php. Search engines are told to stay away (blog_public 0): turn that
+# wp-config.php and the server's administrator logins. Imported (local test) users
+# get random passwords. Search engines are told to stay away (blog_public 0): turn that
 # on by hand at go-live. Old PmWiki URLs keep working: each wiki gets a small
 # wiki.php that redirects, and old upload/photo folders are symlinked to their
 # new place under wp-content/uploads.
@@ -36,6 +37,8 @@ DIR="$1"; URL="$2"; LOCAL_URL="$3"; PREFIXES="$4"; STAGE="$HOME/tmp/celos-deploy
 cd "$DIR"
 tar xzf "$STAGE/deploy-uploads.tgz" -C wp-content
 OLD_PREFIX=$(wp config get table_prefix)
+# The server's own admin logins (xCloud's magic login uses them) survive the import.
+ADMINS=$(wp user list --role=administrator --fields=user_login,user_email --format=csv 2>/dev/null | tail -n +2 || true)
 wp db import "$STAGE/deploy-db.sql" --quiet
 wp config set table_prefix wp_ --quiet
 if [ "$OLD_PREFIX" != "wp_" ]; then
@@ -44,6 +47,19 @@ fi
 wp search-replace "$LOCAL_URL" "$URL" --all-tables --skip-columns=guid --quiet
 wp search-replace "${LOCAL_URL#http:}" "${URL#https:}" --all-tables --skip-columns=guid --quiet
 wp option update blog_public 0 --quiet
+# Local test logins (admin/password ...) must not work here: give every imported
+# user a random password, then put the server's admins back.
+for ID in $(wp user list --field=ID); do
+  wp user update "$ID" --user_pass="$(openssl rand -base64 30)" --skip-email --quiet
+done
+while IFS=, read -r LOGIN EMAIL; do
+  [ -n "$LOGIN" ] || continue
+  if wp user get "$LOGIN" --field=ID >/dev/null 2>&1; then
+    wp user set-role "$LOGIN" administrator --quiet
+  else
+    wp user create "$LOGIN" "$EMAIL" --role=administrator --user_pass="$(openssl rand -base64 30)" --quiet
+  fi
+done <<<"$ADMINS"
 wp plugin is-installed koko-analytics || wp plugin install koko-analytics --quiet
 wp plugin activate celos-admin koko-analytics --quiet
 # Start the visitor counts at zero (drop local test visits).
