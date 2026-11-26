@@ -91,6 +91,10 @@ You need Python 3.10+, Docker and Node (for [`@wordpress/env`](https://www.npmjs
 - Links to pages that never existed (PmWiki's "?" links) become plain text. `export/content_report.json` lists them.
 - Media that doesn't exist in the backup is listed in `export/missing_uploads.json`.
 
+## Credits
+
+Built by [Word and Data](https://wordanddata.com/) to move the CELOS sites to WordPress.
+
 ## Licence
 
 MIT

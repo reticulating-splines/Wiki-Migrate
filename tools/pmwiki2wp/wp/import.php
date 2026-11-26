@@ -185,14 +185,14 @@ function celos_import_policy_pages( $cfg ) {
 	global $wpdb;
 	$first = $wpdb->get_var( "SELECT YEAR(MIN(p.post_date)) FROM $wpdb->posts p JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_pmwiki_name' WHERE p.post_type = 'page' AND p.post_date > '1995-01-01'" );
 	$since = $first ? "From $first until 2026" : 'For many years';
-	$wd    = '<a href="https://wordanddata.com/">wordanddata.com</a>';
+	$wd    = '<a href="https://wordanddata.com/">Word and Data</a>';
 	$m  = pm_p( "$since, $site was a wiki, built with <a href=\"https://www.pmwiki.org/\">PmWiki</a>, free software for small community websites. Its editor and contributors wrote and updated the pages directly in the wiki." );
 	$m .= pm_h2( 'Moving to WordPress' );
 	$m .= pm_p( "In 2026 the site moved to <a href=\"https://wordpress.org/\">WordPress</a>, the free, open-source publishing system, so that it is easier to keep up to date, works on phones, and meets current accessibility standards. The move was done by $wd." );
 	$m .= pm_p( 'Nothing was rewritten. Every page was converted automatically from the wiki’s own files, keeping its text, photos, documents and links, and the old wiki addresses still lead to the same pages here. The design follows the old site’s look as closely as it can.' );
 	$code = ! empty( $cfg['source_url'] ) ? ' Both are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
 	$m .= pm_h2( 'AI' );
-	$m .= pm_p( "The technical work of the move was AI-assisted: $wd used an AI coding assistant to help write the programs that converted the wiki and the code for the site’s design.$code" );
+	$m .= pm_p( "The technical work of the move was AI-assisted: Word and Data used an AI coding assistant to help write the programs that converted the wiki and the code for the site’s design.$code" );
 	$m .= pm_p( "No content on $site was written by AI." );
 	$m .= pm_p( "$site does not use its visitors’ information, or anything you send us, to train AI, and does not give or sell it to anyone who does." );
 	$m .= pm_h2( 'What runs it' );
