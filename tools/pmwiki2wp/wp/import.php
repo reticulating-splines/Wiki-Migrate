@@ -190,7 +190,7 @@ function celos_import_policy_pages( $cfg ) {
 	$m .= pm_h2( 'Moving to WordPress' );
 	$m .= pm_p( "In 2026 the site moved to <a href=\"https://wordpress.org/\">WordPress</a>, the free, open-source publishing system, so that it is easier to keep up to date, works on phones, and meets current accessibility standards. The move was done by $wd." );
 	$m .= pm_p( 'Nothing was rewritten. Every page was converted automatically from the wiki’s own files, keeping its text, photos, documents and links, and the old wiki addresses still lead to the same pages here. The design follows the old site’s look as closely as it can.' );
-	$code = ! empty( $cfg['source_url'] ) ? ' The conversion tools are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
+	$code = ! empty( $cfg['source_url'] ) ? ' Both are open source: <a href="' . esc_url( $cfg['source_url'] ) . '">see the code on GitHub</a>.' : '';
 	$m .= pm_h2( 'AI' );
 	$m .= pm_p( "The technical work of the move was AI-assisted: $wd used an AI coding assistant to help write the programs that converted the wiki and the code for the site’s design.$code" );
 	$m .= pm_p( "No content on $site was written by AI." );

@@ -10,5 +10,6 @@
   "shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"
  ],
  "logo": "file:shared/wiki/app/pub/skins/foldersCMSbase/park_logo.gif",
- "contact_email": "mail@cayley.ca"
+ "contact_email": "mail@cayley.ca",
+ "source_url": "https://github.com/reticulating-splines/Wiki-Migrate"
 }

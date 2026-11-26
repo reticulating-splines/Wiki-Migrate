@@ -4,6 +4,7 @@
   "publicbakeovens.ca"
  ],
  "contact_email": "mail@publicbakeovens.ca",
+ "source_url": "https://github.com/reticulating-splines/Wiki-Migrate",
  "title": "Public Bake Ovens",
  "tagline": "Community bake ovens and cooking fires in Toronto's parks",
  "timezone": "America/Toronto",

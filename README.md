@@ -74,6 +74,7 @@ You need Python 3.10+, Docker and Node (for [`@wordpress/env`](https://www.npmjs
 | `source` | the backup folder, relative to the site folder |
 | `hosts` | the old domain(s); absolute links to them become internal links |
 | `title`, `tagline`, `timezone`, `contact_email` | site settings |
+| `source_url` | optional link to this code; "How this site was made" then says the tools are open source and links to it |
 | `wikis` | for farms: `[{"prefix": "oven", "dir": "oven/wiki", "title": "Bake Ovens & Food", "slug": "bake-ovens"}]`. The first wiki is the top level and the others become sections. Leave this out for a single wiki at `wiki/`. |
 | `logo`, `extra_media`, `extra_files` | header logo (`Group/file.jpg` for an upload, or `file:path` relative to `source`) |
 | `tabs`, `folders`, `folders_title` | header tabs and the left Folders list. By default they're read from `Site.HeaderBlock` and `Site.FolderList`. |

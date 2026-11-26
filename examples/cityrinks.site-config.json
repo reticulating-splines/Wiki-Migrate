@@ -5,6 +5,7 @@
  "tagline": "The unofficial website of Toronto's outdoor skating rinks",
  "timezone": "America/Toronto",
  "contact_email": "mail@cityrinks.ca",
+ "source_url": "https://github.com/reticulating-splines/Wiki-Migrate",
  "intermap_files": ["wiki/wiki.d/Site.InterMap"],
  "static_files": true,
  "sidebar_left_pages": ["Site.SiteSidebar"],
