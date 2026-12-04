@@ -8,6 +8,7 @@
  "timezone": "America/Toronto",
  "contact_email": "mail@celos.ca",
  "source_url": "https://github.com/reticulating-splines/Wiki-Migrate",
+ "umami_website_id": "2a532ebd-f490-4b63-b414-139a6c86b975",
  "extra_files": [
   "shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"
  ],

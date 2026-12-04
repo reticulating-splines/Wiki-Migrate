@@ -6,6 +6,7 @@
  "title": "Cayley Family",
  "tagline": "Stories of the Cayley family",
  "timezone": "America/Toronto",
+ "umami_website_id": "498f1003-1bda-4448-a2d9-85593c5c659e",
  "extra_files": [
   "shared/wiki/app/pub/skins/FoldersCMSBase/park_logo.gif"
  ],

@@ -158,14 +158,20 @@ function celos_import_policy_pages( $cfg ) {
 		)
 	);
 
+	// Optional second visit counter: a self-hosted Umami (site-config "umami_website_id").
+	$umami         = ! empty( $cfg['umami_website_id'] );
+	$umami_privacy = 'We also count visits with <a href="https://umami.is/">Umami</a>, which Word and Data, who look after this website, run on their own server. It records which pages are read, which websites sent visitors here, the type of browser and device, and the country and city a visit comes from. It does not set cookies or store your IP address, and what it records is not shared with anyone else or used for advertising. Visits by people signed in to edit the site are not counted.';
 	$p  = pm_p( "This page explains what information $site collects when you visit, and what happens to it." );
 	$p .= pm_h2( 'When you visit' );
 	$p .= pm_ul(
-		array(
+		array_filter(
+			array(
 			'This site does not use advertising, social-media trackers, or cookies to follow you, here or on other websites.',
 			'We count visits with Koko Analytics, which runs on this site’s own server and shares nothing with anyone else. It records which pages are read, and which websites sent visitors here. It does not set cookies or store your IP address. To avoid counting one visitor twice in a day it makes a code from your browser’s details; the key for that code changes every day, so it cannot be used to recognise you later.',
+			$umami ? $umami_privacy : '',
 			'The site is delivered through Cloudflare, which handles visit details such as your IP address to keep the site fast and protect it from attacks, and gives us overall visitor totals without cookies. Cloudflare may set a short-lived security cookie to block automated attacks; it is not used to track you. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.',
 			'Like all web servers, ours keeps short-term technical logs (including IP addresses) to find faults and stop abuse.',
+			)
 		)
 	);
 	$p .= pm_h2( 'When you email us' );
@@ -197,11 +203,14 @@ function celos_import_policy_pages( $cfg ) {
 	$m .= pm_p( "$site does not use its visitors’ information, or anything you send us, to train AI, and does not give or sell it to anyone who does." );
 	$m .= pm_h2( 'What runs it' );
 	$m .= pm_ul(
-		array(
+		array_filter(
+			array(
 			'<a href="https://wordpress.org/">WordPress</a>: the publishing system, with a theme made for the CELOS family of sites.',
 			'<a href="https://www.kokoanalytics.com/">Koko Analytics</a>: counts visits without cookies (see <a href="' . esc_url( home_url( '/privacy/' ) ) . '">Privacy</a>).',
+			$umami ? '<a href="https://umami.is/">Umami</a>: a second visit counter, also without cookies, run by Word and Data (see <a href="' . esc_url( home_url( '/privacy/' ) ) . '">Privacy</a>).' : '',
 			'<a href="https://www.cloudflare.com/">Cloudflare</a>: delivers the site quickly and protects it from attacks.',
 			'<a href="https://www.pmwiki.org/">PmWiki</a>: the wiki software the site was built with until 2026.',
+			)
 		)
 	);
 
@@ -282,6 +291,12 @@ switch ( $phase ) {
 		update_option( 'blogdescription', $cfg['tagline'] ?? '' );
 		update_option( 'default_comment_status', 'closed' );
 		update_option( 'default_ping_status', 'closed' );
+		if ( ! empty( $cfg['umami_website_id'] ) ) {
+			update_option( 'celos_umami_website_id', $cfg['umami_website_id'] );
+			if ( ! empty( $cfg['umami_script'] ) ) {
+				update_option( 'celos_umami_script', $cfg['umami_script'] );
+			}
+		}
 		foreach ( array( 'hello-world', 'sample-page' ) as $slug ) {
 			$p = get_page_by_path( $slug, OBJECT, array( 'post', 'page' ) );
 			if ( $p ) {

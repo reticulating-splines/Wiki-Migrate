@@ -6,6 +6,7 @@
  "timezone": "America/Toronto",
  "contact_email": "mail@cityrinks.ca",
  "source_url": "https://github.com/reticulating-splines/Wiki-Migrate",
+ "umami_website_id": "e9fad5f5-dcd0-4e08-aed6-16d2a3e29c89",
  "intermap_files": ["wiki/wiki.d/Site.InterMap"],
  "static_files": true,
  "sidebar_left_pages": ["Site.SiteSidebar"],

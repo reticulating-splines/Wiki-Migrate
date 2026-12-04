@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/inc/discovery.php';
+require_once __DIR__ . '/inc/stats.php';
 
 add_action(
 	'after_setup_theme',
