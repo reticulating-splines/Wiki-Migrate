@@ -56,9 +56,17 @@ function celos_is_sidebar_page( $id ) {
  * @return string
  */
 function celos_description( $post ) {
-	$text = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
-	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) );
-	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = celos_plain_text( celos_main_content( $post->post_content ) );
+	// A hand-written excerpt wins; the importer's automatic one (the first 30 words) does not.
+	// Compared on letters and digits only, since spacing differs between the two.
+	if ( has_excerpt( $post ) ) {
+		$excerpt = celos_plain_text( $post->post_excerpt );
+		$key     = fn( $s ) => mb_substr( preg_replace( '/[^\p{L}\p{N}]+/u', '', $s ), 0, 80 );
+		$mine    = $key( $excerpt );
+		if ( $mine !== mb_substr( $key( celos_plain_text( $post->post_content ) ), 0, mb_strlen( $mine ) ) ) {
+			$text = $excerpt;
+		}
+	}
 	$text = trim( preg_replace( '/\s*…$/u', '', $text ) );
 	if ( '' === $text ) {
 		// Pages with no text of their own (site map, lists): say what they are.
@@ -75,6 +83,145 @@ function celos_description( $post ) {
 	}
 	return $text;
 }
+
+/**
+ * HTML or block markup as one line of plain text.
+ *
+ * @param string $html Markup.
+ * @return string
+ */
+function celos_plain_text( $html ) {
+	$text = wp_strip_all_tags( strip_shortcodes( str_replace( '><', '> <', (string) $html ) ) );
+	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return trim( preg_replace( '/\s+/u', ' ', $text ) );
+}
+
+/**
+ * A page's content without the parts that repeat across the site: tab
+ * strips ("Profile Views Schedule Diary") and a masthead above the first
+ * separator that many pages share (City Rinks' "Welcome to The Unofficial
+ * Website ..." on every rink page). Used for descriptions, not display.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function celos_main_content( $content ) {
+	$content = preg_replace( '#<div role="tablist"[^>]*>.*?</div>#s', '', (string) $content );
+	$head    = celos_masthead( $content );
+	if ( null !== $head && isset( celos_shared_mastheads()[ md5( celos_plain_text( $head ) ) ] ) ) {
+		$content = substr( $content, strlen( $head ) );
+	}
+	return $content;
+}
+
+/**
+ * The markup before a page's first separator, if it comes early.
+ *
+ * @param string $content Post content.
+ * @return string|null
+ */
+function celos_masthead( $content ) {
+	$at = strpos( $content, '<!-- wp:separator' );
+	return ( false !== $at && $at < 3000 ) ? substr( $content, 0, $at ) : null;
+}
+
+/**
+ * Mastheads (see celos_main_content) found on 5 or more pages, keyed by the
+ * md5 of their text. Worked out once a day.
+ *
+ * @return array
+ */
+function celos_shared_mastheads() {
+	static $found = null;
+	if ( null !== $found ) {
+		return $found;
+	}
+	$found = get_transient( 'celos_shared_mastheads' );
+	if ( is_array( $found ) ) {
+		return $found;
+	}
+	global $wpdb;
+	$count = array();
+	$rows  = $wpdb->get_col( "SELECT LEFT(post_content, 3100) FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $rows as $c ) {
+		$head = celos_masthead( preg_replace( '#<div role="tablist"[^>]*>.*?</div>#s', '', $c ) );
+		$text = null === $head ? '' : celos_plain_text( $head );
+		if ( '' !== $text ) {
+			$k           = md5( $text );
+			$count[ $k ] = ( $count[ $k ] ?? 0 ) + 1;
+		}
+	}
+	$found = array_filter( $count, fn( $n ) => $n >= 5 );
+	set_transient( 'celos_shared_mastheads', $found, DAY_IN_SECONDS );
+	return $found;
+}
+
+/**
+ * Page titles used by more than one published page (lower case => true).
+ *
+ * @return array
+ */
+function celos_shared_titles() {
+	static $found = null;
+	if ( null !== $found ) {
+		return $found;
+	}
+	$found = get_transient( 'celos_shared_titles' );
+	if ( is_array( $found ) ) {
+		return $found;
+	}
+	global $wpdb;
+	$titles = $wpdb->get_col( "SELECT LOWER(post_title) FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' GROUP BY LOWER(post_title) HAVING COUNT(*) > 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$found  = array_fill_keys( $titles, true );
+	set_transient( 'celos_shared_titles', $found, DAY_IN_SECONDS );
+	return $found;
+}
+
+add_action(
+	'save_post_page',
+	function () {
+		delete_transient( 'celos_shared_titles' );
+	}
+);
+
+/**
+ * A page's title for search engines and link previews. When other pages
+ * share the title ("Schedule", "Diary 2013-2014"), the names of its parent
+ * pages are put in front, up to the first parent with a name of its own:
+ * "Kew Gardens Rink › Schedule". The heading on the page is unchanged.
+ *
+ * @param WP_Post|int $post Post.
+ * @return string
+ */
+function celos_seo_title( $post ) {
+	$post   = get_post( $post );
+	$title  = get_the_title( $post );
+	$shared = celos_shared_titles();
+	if ( ! $post || 'page' !== $post->post_type || ! isset( $shared[ mb_strtolower( $post->post_title ) ] ) ) {
+		return $title;
+	}
+	$parts = array( $title );
+	foreach ( get_post_ancestors( $post ) as $aid ) {
+		$name = get_the_title( $aid );
+		if ( false === mb_stripos( $title, wp_strip_all_tags( $name ) ) ) {
+			array_unshift( $parts, $name );
+		}
+		if ( ! isset( $shared[ mb_strtolower( get_post_field( 'post_title', $aid ) ) ] ) ) {
+			break;
+		}
+	}
+	return implode( ' › ', $parts );
+}
+
+add_filter(
+	'document_title_parts',
+	function ( $parts ) {
+		if ( is_singular( 'page' ) && ! is_front_page() && ! celos_seo_plugin_active() ) {
+			$parts['title'] = celos_seo_title( get_queried_object() );
+		}
+		return $parts;
+	}
+);
 
 /**
  * Images with no alt attribute at all get alt="" (decorative) so screen
@@ -131,7 +278,7 @@ add_action(
 		}
 		$og = array(
 			'og:site_name'   => $site,
-			'og:title'       => $post ? get_the_title( $post ) : $site,
+			'og:title'       => $post ? celos_seo_title( $post ) : $site,
 			'og:description' => $desc,
 			'og:type'        => $post && ! is_front_page() ? 'article' : 'website',
 			'og:url'         => $url,
@@ -172,7 +319,7 @@ add_action(
 				'@type'         => 'WebPage',
 				'@id'           => $url . '#webpage',
 				'url'           => $url,
-				'name'          => get_the_title( $post ),
+				'name'          => celos_seo_title( $post ),
 				'description'   => $desc,
 				'isPartOf'      => array( '@id' => $home . '#website' ),
 				'inLanguage'    => get_bloginfo( 'language' ),
@@ -322,7 +469,7 @@ function celos_build_llms_txt( $full = false ) {
 	$out[] = '';
 	$line = function ( $p, $desc = true ) {
 		$d = $desc ? celos_description( $p ) : '';
-		return '- [' . get_the_title( $p ) . '](' . get_permalink( $p ) . ')' . ( $d ? ': ' . $d : '' );
+		return '- [' . celos_seo_title( $p ) . ']('. get_permalink( $p ) . ')' . ( $d ? ': ' . $d : '' );
 	};
 	$count_tree = function ( $id ) use ( &$count_tree, $kids ) {
 		$n = 0;
