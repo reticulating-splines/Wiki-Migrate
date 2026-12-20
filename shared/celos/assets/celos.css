@@ -158,6 +158,7 @@ body:not(.celos-style-dufferin) .celos-content :is(h4, h5).wp-block-heading:not(
 .celos-content h6 { margin-top: 1.25rem; }
 .celos-content p { overflow-wrap: anywhere; }
 .celos-content .wp-block-separator { clear: both; border-top-width: 1px; margin-block: 1.5rem; }
+.celos-content .wp-block-spacer.celos-clear { clear: both; margin: 0; }
 
 /* Images: the archive's photos are small; float them on wide screens, centre them on phones. */
 .celos-content .wp-block-image img { height: auto; max-width: 100%; }

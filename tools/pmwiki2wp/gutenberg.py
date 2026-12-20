@@ -203,8 +203,14 @@ class Serializer:
                     pending_anchor = anchors[0]["name"]
             s = self.one(n, pending_anchor)
             if s:
+                if n["t"] == "clear" and (not parts or parts[-1].startswith(("<!-- wp:spacer", "<!-- wp:separator"))):
+                    continue  # nothing above to clear, or already cleared
+                if n["t"] == "sep" and parts and parts[-1].startswith("<!-- wp:spacer"):
+                    parts.pop()  # a separator clears on its own
                 parts.append(s)
                 pending_anchor = None
+        while parts and parts[-1].startswith("<!-- wp:spacer"):
+            parts.pop()  # nothing below to push down
         return "\n\n".join(parts)
 
     def one(self, n: dict, anchor: str | None = None) -> str | None:
@@ -245,6 +251,9 @@ class Serializer:
             return block("heading", a, f'<h{level}{idp} class="{cls}">{body}</h{level}>')
         if t == "sep":
             return block("separator", None, '<hr class="wp-block-separator has-alpha-channel-opacity"/>')
+        if t == "clear":  # the wiki's (:block-spacer:): start what follows below any floated photos
+            return block("spacer", {"height": "8px", "className": "celos-clear"},
+                         '<div style="height:8px" aria-hidden="true" class="wp-block-spacer celos-clear"></div>')
         if t == "list":
             return self.list_(n)
         if t == "image":

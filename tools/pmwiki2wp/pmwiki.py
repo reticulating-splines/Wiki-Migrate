@@ -643,7 +643,8 @@ class BlockParser:
             if dm:
                 name, args = dm.group(1).lower(), dm.group(2)
                 flush()
-                if name in ("block-spacer",):
+                if name == "block-spacer":  # the wiki's spacer started the next part below any floated photos
+                    out().append({"t": "clear"})
                     continue
                 if name == "celos-search":
                     if not getattr(self, "_searched", False):
@@ -935,12 +936,15 @@ class BlockParser:
                     continue
             out.append(b)
         # drop separators at the very start/end and doubled separators
+        # (and spacers that sit next to a separator, which already clears, or another spacer)
         cleaned = []
         for b in out:
-            if b["t"] == "sep" and (not cleaned or cleaned[-1]["t"] == "sep"):
+            if b["t"] in ("sep", "clear") and (not cleaned or cleaned[-1]["t"] in ("sep", "clear")):
+                if b["t"] == "sep" and cleaned and cleaned[-1]["t"] == "clear":
+                    cleaned[-1] = b
                 continue
             cleaned.append(b)
-        while cleaned and cleaned[-1]["t"] == "sep":
+        while cleaned and cleaned[-1]["t"] in ("sep", "clear"):
             cleaned.pop()
         return cleaned
 
