@@ -262,8 +262,18 @@ function celos_rs_jsonld( $location, $post ) {
 		}
 	}
 	$rink['address'] = $address;
-	$where = array( '@type' => 'IceRink', '@id' => $rink['@id'], 'name' => $rink['name'], 'address' => $address );
+	// Google's Event check accepts only a plain Place here (not IceRink), and no @id
+	// pointing at the rink node, whose other fields it would then check too.
+	$where = array( '@type' => 'Place', 'name' => $rink['name'], 'address' => $address );
+	if ( isset( $rink['geo'] ) ) {
+		$where['geo'] = $rink['geo'];
+	}
 	$city  = array( '@type' => 'GovernmentOrganization', 'name' => 'City of Toronto Parks and Recreation', 'url' => 'https://www.toronto.ca/explore-enjoy/parks-recreation/' );
+
+	// Recommended by Google for events: a picture (the page's own, else the site logo) and the price.
+	$img_id = get_post_thumbnail_id( $post ) ? get_post_thumbnail_id( $post ) : (int) get_theme_mod( 'custom_logo' );
+	$image  = $img_id ? wp_get_attachment_image_url( $img_id, 'full' ) : '';
+	$offer  = array( '@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/InStock', 'url' => $url );
 
 	$graph = array( $rink );
 	foreach ( celos_rs_sessions( $location ) as $s ) {
@@ -283,10 +293,14 @@ function celos_rs_jsonld( $location, $post ) {
 			'isAccessibleForFree' => true,
 			'location'            => $where,
 			'organizer'           => $city,
+			'offers'              => $offer,
 			'url'                 => $url,
 		);
 		if ( $ages ) {
 			$event['typicalAgeRange'] = $ages;
+		}
+		if ( $image ) {
+			$event['image'] = $image;
 		}
 		$graph[] = $event;
 	}
