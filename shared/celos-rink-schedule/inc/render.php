@@ -231,7 +231,7 @@ function celos_rs_render_notices( $location ) {
 
 /**
  * Structured data (schema.org JSON-LD) for a rink page: the rink as an IceRink with its
- * address, and the next seven days of drop-in sessions as Events. Search engines and AI
+ * address, and the next 14 days of drop-in sessions as Events. Search engines and AI
  * tools can then answer "when is public skating at Dufferin Rink?" from the page.
  *
  * @param int     $location City location ID.
@@ -241,7 +241,7 @@ function celos_rs_render_notices( $location ) {
 function celos_rs_jsonld( $location, $post ) {
 	$tz    = wp_timezone();
 	$today = new DateTimeImmutable( 'today', $tz );
-	$until = $today->modify( '+7 days' )->format( 'Y-m-d' );
+	$until = $today->modify( '+14 days' )->format( 'Y-m-d' );
 	$from  = $today->format( 'Y-m-d' );
 	$place = celos_rs_place( $location );
 	$url   = get_permalink( $post );
