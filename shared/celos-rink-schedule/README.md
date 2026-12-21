@@ -22,6 +22,6 @@ wp celos-rinks status                                                           
 wp eval 'celos_rs_refresh_notices();'                                                  # fetch notices now
 ```
 
-`cityrinks-map.json` holds the cityrinks.ca mapping: 51 pages. Rinks the City doesn't schedule, such as the Bentway, Harbourfront, natural rinks and some others, are left out.
+`cityrinks-map.json` holds the cityrinks.ca mapping: 50 pages. Regent North is left out: that rink was removed in 2017, and the City's Regent Park schedule belongs to Regent South. Rinks the City doesn't schedule, such as the Bentway, Harbourfront, natural rinks and some others, are left out.
 
 The `celos_rink_schedule_updated` action fires after each refresh, e.g. to purge a page cache.
