@@ -98,7 +98,19 @@ add_filter(
 			return $content;
 		}
 		$location = (int) get_post_meta( $post->ID, CELOS_RS_META, true );
-		return $location ? $content . celos_rs_render( $location ) : $content;
+		if ( ! $location ) {
+			return $content;
+		}
+		$schedule = celos_rs_render( $location );
+		/*
+		 * People come for the schedule, so put it above the page's tabs
+		 * (and above the separator line just before them, if there is one).
+		 * Pages without tabs get it at the end.
+		 */
+		if ( preg_match( '/(?:<hr\b[^>]*>\s*)?<div\b[^>]*\bclass="wp-block-tabs\b/', $content, $m, PREG_OFFSET_CAPTURE ) ) {
+			return substr_replace( $content, $schedule . "\n", $m[0][1], 0 );
+		}
+		return $content . $schedule;
 	},
 	20
 );
