@@ -91,6 +91,32 @@ add_action(
 );
 
 /**
+ * Pages that moved after the migration. The `celos_moved_pages` option maps an old
+ * path to a new one ("trinity-rink" => "trinity-bellwoods-rink"), and pages below
+ * the old path follow it. Longer paths win. Runs before WordPress guesses.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		$moved = is_404() ? get_option( 'celos_moved_pages' ) : null;
+		if ( ! is_array( $moved ) ) {
+			return;
+		}
+		$url  = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '' );
+		$path = trim( rawurldecode( $url['path'] ?? '' ), '/' );
+		uksort( $moved, fn( $a, $b ) => strlen( $b ) - strlen( $a ) );
+		foreach ( $moved as $old => $new ) {
+			if ( $path === $old || str_starts_with( $path, $old . '/' ) ) {
+				$to = home_url( user_trailingslashit( '/' . $new . substr( $path, strlen( $old ) ) ) );
+				wp_safe_redirect( $to . ( isset( $url['query'] ) ? '?' . $url['query'] : '' ), 301, 'CELOS moved' );
+				exit;
+			}
+		}
+	},
+	1
+);
+
+/**
  * Look up a legacy PmWiki request in the redirect map.
  *
  * @param string $uri Request URI.
