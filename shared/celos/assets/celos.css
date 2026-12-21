@@ -408,6 +408,8 @@ body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folder
 }
 body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li.is-nested { padding-left: 1.6rem; }
 body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) li.is-nested::before { left: 0.75rem; }
+/* Lists inside lists (a folder's own pages) would otherwise lose the room for the bullet. */
+body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) .wp-block-list .wp-block-list li { padding-left: 0.85rem; }
 body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a { color: #333; text-decoration: none; }
 body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a:hover,
 body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folders) a:focus-visible { text-decoration: underline; }
@@ -418,3 +420,17 @@ body:not(.celos-style-dufferin) :is(.wp-block-celos-section-pages, .celos-folder
 /* core/navigation forces color: inherit with a doubled class; match it. */
 body:not(.celos-style-dufferin) .celos-folders a.wp-block-navigation-item__content.wp-block-navigation-item__content { color: #333; }
 body:not(.celos-style-dufferin) .celos-folders a.wp-block-navigation-item__content.wp-block-navigation-item__content[aria-current] { color: #111; }
+
+/* Header tagline under the site title (the `celos_header_tagline` option). */
+.celos-title-stack { flex: 1; min-width: 0; text-align: center; }
+.celos-title-stack .celos-site-title { flex: none; }
+.celos-header-tagline {
+	margin: .2rem 0 0; line-height: 1.35; color: var(--wp--preset--color--primary-dark);
+	font-size: var(--wp--preset--font-size--small, .9rem); font-style: italic;
+}
+.celos-header-tagline span { display: block; font-style: normal; font-size: .9em; color: var(--wp--preset--color--muted, #555); }
+.celos-header-tagline a { color: inherit; }
+@media (max-width: 781px) {
+	.celos-title-stack { text-align: left; }
+	.celos-header-tagline span { display: none; }
+}

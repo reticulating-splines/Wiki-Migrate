@@ -237,3 +237,30 @@ add_filter(
 		return preg_replace( '#(<a\b[^>]*>).*?(</a>)#s', '$1' . $img . '$2', $html, 1 );
 	}
 );
+
+/**
+ * A site's own line under its title (the `celos_header_tagline` option, with links and
+ * line breaks allowed), e.g. City Rinks' "The unofficial website of Toronto's outdoor
+ * skating rinks". It replaces the welcome lines the old wiki put at the top of each page.
+ * A <span> in it is shown as a smaller second line on wide screens.
+ */
+add_filter(
+	'render_block_core/site-title',
+	function ( $html ) {
+		$tagline = trim( (string) get_option( 'celos_header_tagline' ) );
+		if ( '' === $tagline || is_admin() ) {
+			return $html;
+		}
+		$tagline = wp_kses(
+			$tagline,
+			array(
+				'a'      => array( 'href' => true ),
+				'em'     => array(),
+				'strong' => array(),
+				'span'   => array(),
+			)
+		);
+		return '<div class="celos-title-stack">' . $html . '<p class="celos-header-tagline">' . $tagline . '</p></div>';
+	},
+	20
+);

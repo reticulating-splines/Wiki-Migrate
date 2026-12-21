@@ -4,9 +4,12 @@
 	--rs-accent: var(--wp--preset--color--primary-dark, #4a7d4a);
 	--rs-wash: var(--wp--preset--color--primary-wash, #eef6ee);
 	--rs-light: var(--wp--preset--color--primary-light, #cde8cd);
-	margin-block: 2rem;
+	margin-block: 1rem 2rem;
 	clear: both;
+	/* The layout follows the schedule's own width (the page column), not the window's. */
+	container-type: inline-size;
 }
+.celos-rs-editor-note { font-size: .85rem; color: var(--wp--preset--color--muted, #555); }
 .celos-rs-intro, .celos-rs-credit { font-size: .9rem; }
 .celos-rs-credit { color: var(--wp--preset--color--muted, #555); margin-top: .75rem; }
 
@@ -31,13 +34,12 @@
 .celos-rs-posted { color: var(--wp--preset--color--muted, #555); font-size: .85rem; white-space: nowrap; }
 
 /* Grid */
-.celos-rs-grid-wrap { overflow-x: auto; }
-.celos-rs-grid { width: 100%; border-collapse: collapse; font-size: .85rem; table-layout: fixed; min-width: 46rem; }
-.celos-rs-grid th, .celos-rs-grid td { border: 1px solid var(--rs-line); padding: .35rem .3rem; vertical-align: middle; text-align: center; }
+.celos-rs-grid { width: 100%; border-collapse: collapse; font-size: .85rem; table-layout: fixed; }
+.celos-rs-grid th, .celos-rs-grid td { border: 1px solid var(--rs-line); padding: .35rem .25rem; vertical-align: middle; text-align: center; overflow-wrap: anywhere; }
 .celos-rs-grid thead th { background: var(--rs-wash); font-weight: 700; line-height: 1.2; }
 .celos-rs-grid thead th abbr { text-decoration: none; display: block; }
 .celos-rs-grid thead th span { display: block; font-weight: 400; font-size: .8rem; }
-.celos-rs-grid thead th:first-child { width: 22%; }
+.celos-rs-grid thead th:first-child { width: 20%; }
 .celos-rs-grid tbody th { text-align: left; font-weight: 700; background: #fafafa; }
 .celos-rs-grid tbody th small { display: block; font-weight: 400; color: var(--wp--preset--color--muted, #555); }
 .celos-rs-grid .celos-rs-time { display: block; }
@@ -59,7 +61,14 @@
 .celos-rs-days > li.is-today h4::after { content: " (today)"; font-weight: 400; }
 .celos-rs-days > li.is-past { display: none; }
 
-@media (max-width: 720px) {
+/* A narrower column: smaller type, so seven days still fit. */
+@container (max-width: 50rem) {
+	.celos-rs-grid { font-size: .78rem; }
+	.celos-rs-grid thead th span { font-size: .72rem; }
+	.celos-rs-grid th, .celos-rs-grid td { padding: .3rem .15rem; }
+}
+/* Too narrow for seven columns: a list of days instead. */
+@container (max-width: 38rem) {
 	.celos-rs-grid-wrap { display: none; }
 	.celos-rs-days { display: block; }
 }

@@ -60,10 +60,11 @@ function celos_rs_city_url( $location ) {
 /**
  * The schedule block for one City location, or '' when there is nothing to show.
  *
- * @param int    $location City location ID.
- * @param string $heading  Heading text; '' for none.
+ * @param int    $location  City location ID.
+ * @param string $heading   Heading text; '' for none.
+ * @param int    $max_weeks Show only this many weeks (the editor's preview); 0 for all.
  */
-function celos_rs_render( $location, $heading = 'Skating schedule' ) {
+function celos_rs_render( $location, $heading = 'Skating schedule', $max_weeks = 0 ) {
 	$location = (int) $location;
 	$data     = celos_rs_data();
 	$sessions = celos_rs_sessions( $location );
@@ -100,6 +101,10 @@ function celos_rs_render( $location, $heading = 'Skating schedule' ) {
 		$weeks[ $monday ]['days'][ $date ][]         = array( $start, $title, celos_rs_ages( $min, $max ), celos_rs_range( $start, $end ) );
 	}
 	ksort( $weeks );
+	$all_weeks = count( $weeks );
+	if ( $max_weeks > 0 ) {
+		$weeks = array_slice( $weeks, 0, $max_weeks, true );
+	}
 
 	wp_enqueue_style( 'celos-rink-schedule' );
 	wp_enqueue_script( 'celos-rink-schedule' );
@@ -113,6 +118,9 @@ function celos_rs_render( $location, $heading = 'Skating schedule' ) {
 	$out .= '<p class="celos-rs-intro">Drop-in skating times from the City of Toronto. Times change, especially in bad weather: '
 		. '<a href="' . esc_url( $city ) . '">check the City’s page</a> before you go.</p>';
 
+	if ( $max_weeks > 0 && $all_weeks > count( $weeks ) ) {
+		$out .= '<p class="celos-rs-editor-note"><em>' . esc_html( sprintf( 'Preview of this week. On the site, visitors can page through all %d weeks. The schedule updates itself from the City’s data every day; it can’t be edited here.', $all_weeks ) ) . '</em></p>';
+	}
 	$out .= '<div class="celos-rs-nav" hidden>'
 		. '<button type="button" class="celos-rs-prev" aria-controls="' . esc_attr( $id ) . '">‹ Previous week</button>'
 		. '<button type="button" class="celos-rs-next" aria-controls="' . esc_attr( $id ) . '">Next week ›</button>'
@@ -214,4 +222,73 @@ function celos_rs_render_notices( $location ) {
 		$out .= '</p>';
 	}
 	return $out . '</div>';
+}
+
+/**
+ * Structured data (schema.org JSON-LD) for a rink page: the rink as an IceRink with its
+ * address, and the next seven days of drop-in sessions as Events. Search engines and AI
+ * tools can then answer "when is public skating at Dufferin Rink?" from the page.
+ *
+ * @param int     $location City location ID.
+ * @param WP_Post $post     The rink page.
+ * @return array|null The JSON-LD graph, or null when there is nothing to say.
+ */
+function celos_rs_jsonld( $location, $post ) {
+	$tz    = wp_timezone();
+	$today = new DateTimeImmutable( 'today', $tz );
+	$until = $today->modify( '+7 days' )->format( 'Y-m-d' );
+	$from  = $today->format( 'Y-m-d' );
+	$place = celos_rs_place( $location );
+	$url   = get_permalink( $post );
+	$rink  = array(
+		'@type'              => 'IceRink',
+		'@id'                => $url . '#rink',
+		'name'               => get_the_title( $post ),
+		'url'                => $url,
+		'sameAs'             => celos_rs_city_url( $location ),
+		'publicAccess'       => true,
+		'isAccessibleForFree' => true,
+	);
+	$address = array(
+		'@type'           => 'PostalAddress',
+		'addressLocality' => 'Toronto',
+		'addressRegion'   => 'ON',
+		'addressCountry'  => 'CA',
+	);
+	if ( $place ) {
+		$address = array( '@type' => 'PostalAddress', 'streetAddress' => $place['address'] ) + $address + ( $place['postal'] ? array( 'postalCode' => $place['postal'] ) : array() );
+		if ( null !== $place['lat'] ) {
+			$rink['geo'] = array( '@type' => 'GeoCoordinates', 'latitude' => round( $place['lat'], 6 ), 'longitude' => round( $place['lon'], 6 ) );
+		}
+	}
+	$rink['address'] = $address;
+	$where = array( '@type' => 'IceRink', '@id' => $rink['@id'], 'name' => $rink['name'], 'address' => $address );
+	$city  = array( '@type' => 'GovernmentOrganization', 'name' => 'City of Toronto Parks and Recreation', 'url' => 'https://www.toronto.ca/explore-enjoy/parks-recreation/' );
+
+	$graph = array( $rink );
+	foreach ( celos_rs_sessions( $location ) as $s ) {
+		list( $date, $start, $end, $title, $min, $max ) = $s;
+		if ( $date < $from || $date >= $until ) {
+			continue;
+		}
+		$ages  = $max ? $min . '-' . $max : ( $min ? $min . '-' : '' );
+		$event = array(
+			'@type'               => 'Event',
+			'name'                => $title . ' at ' . $rink['name'],
+			'description'         => sprintf( 'Drop-in %s (%s), free. Times can change, especially in bad weather.', $title, celos_rs_ages( $min, $max ) ),
+			'startDate'           => ( new DateTimeImmutable( "$date $start", $tz ) )->format( 'c' ),
+			'endDate'             => ( new DateTimeImmutable( "$date $end", $tz ) )->format( 'c' ),
+			'eventStatus'         => 'https://schema.org/EventScheduled',
+			'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+			'isAccessibleForFree' => true,
+			'location'            => $where,
+			'organizer'           => $city,
+			'url'                 => $url,
+		);
+		if ( $ages ) {
+			$event['typicalAgeRange'] = $ages;
+		}
+		$graph[] = $event;
+	}
+	return array( '@context' => 'https://schema.org', '@graph' => $graph );
 }

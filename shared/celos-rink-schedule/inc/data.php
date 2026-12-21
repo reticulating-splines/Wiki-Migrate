@@ -265,3 +265,67 @@ function celos_rs_notices( $location ) {
 	usort( $items, fn( $a, $b ) => strcmp( $b['posted'], $a['posted'] ) );
 	return $items;
 }
+
+/*
+ * Where each rink is: address, postal code and map point, from the City's "Outdoor
+ * Artificial Ice Rinks" list. Used for the structured data (schema.org) on rink pages.
+ * Fetched with the schedule, once a day; the list barely changes.
+ */
+const CELOS_RS_PLACES_OPTION = 'celos_rink_places';
+const CELOS_RS_PLACES_CSV    = 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/e51b5d31-a53c-4fc5-a204-36c43243dd3b/resource/2eb364c8-3a89-41df-a17b-67b3e8862ea6/download/outdoor-artificial-ice-rinks-4326.csv';
+
+/**
+ * Fetch the rink list into the celos_rink_places option.
+ *
+ * @return true|WP_Error
+ */
+function celos_rs_refresh_places() {
+	$res = wp_remote_get( CELOS_RS_PLACES_CSV, array( 'timeout' => 30 ) );
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	if ( 200 !== wp_remote_retrieve_response_code( $res ) ) {
+		return new WP_Error( 'celos_rs_places', 'Rink list: HTTP ' . wp_remote_retrieve_response_code( $res ) );
+	}
+	$fh = fopen( 'php://temp', 'r+' );
+	fwrite( $fh, wp_remote_retrieve_body( $res ) );
+	rewind( $fh );
+	$head   = fgetcsv( $fh, 0, ',', '"', '' );
+	$col    = is_array( $head ) ? array_flip( array_map( fn( $h ) => trim( (string) $h, "\xEF\xBB\xBF \t" ), $head ) ) : array();
+	$places = array();
+	if ( isset( $col['locationid'], $col['Address'] ) ) {
+		while ( ( $row = fgetcsv( $fh, 0, ',', '"', '' ) ) !== false ) {
+			$loc = (int) ( $row[ $col['locationid'] ] ?? 0 );
+			if ( ! $loc || isset( $places[ $loc ] ) ) {
+				continue; // A park with two pads is listed twice.
+			}
+			$geo = json_decode( (string) ( $row[ $col['geometry'] ?? -1 ] ?? '' ), true );
+			$pt  = $geo['coordinates'][0] ?? null;
+			$places[ $loc ] = array(
+				'name'    => (string) ( $row[ $col['Public Name'] ?? -1 ] ?? '' ),
+				'address' => (string) $row[ $col['Address'] ],
+				'postal'  => (string) ( $row[ $col['Postal Code'] ?? -1 ] ?? '' ),
+				'lat'     => is_array( $pt ) ? (float) $pt[1] : null,
+				'lon'     => is_array( $pt ) ? (float) $pt[0] : null,
+			);
+		}
+	}
+	fclose( $fh );
+	if ( ! $places ) {
+		return new WP_Error( 'celos_rs_places', 'Rink list: no rows read.' );
+	}
+	update_option( CELOS_RS_PLACES_OPTION, $places, false );
+	return true;
+}
+add_action( 'celos_rink_schedule_updated', 'celos_rs_refresh_places' );
+
+/**
+ * Where a rink is, or null when the City's list does not have it.
+ *
+ * @param int $location City location ID.
+ * @return array{name:string,address:string,postal:string,lat:?float,lon:?float}|null
+ */
+function celos_rs_place( $location ) {
+	$places = get_option( CELOS_RS_PLACES_OPTION );
+	return is_array( $places ) && isset( $places[ (int) $location ] ) ? $places[ (int) $location ] : null;
+}

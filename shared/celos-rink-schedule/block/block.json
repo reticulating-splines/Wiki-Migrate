@@ -5,7 +5,7 @@
 	"title": "Rink schedule",
 	"category": "widgets",
 	"icon": "calendar-alt",
-	"description": "The City of Toronto's drop-in skating times for this rink, updated daily. Without this block the schedule goes at the end of the page.",
+	"description": "The City of Toronto's drop-in skating times for this rink, updated daily. Without this block the schedule goes above the page’s tabs.",
 	"keywords": [
 		"skate",
 		"shinny",
@@ -29,6 +29,7 @@
 		"multiple": false
 	},
 	"editorScript": "file:./index.js",
+	"style": "celos-rink-schedule",
 	"render": "file:./render.php",
 	"usesContext": [
 		"postId"

@@ -14,8 +14,8 @@
  *
  * How a page gets a schedule: give it the City location ID (the `id=` in the City's
  * facility page URL) in the editor's "Rink schedule" panel, or with
- * `wp celos-rinks map <page> <location-id>`. The schedule then shows at the end of the
- * page, or wherever the "Rink schedule" block is placed.
+ * `wp celos-rinks map <page> <location-id>`. The schedule then shows wherever the
+ * "Rink schedule" block is placed, or, without the block, above the page's tabs.
  *
  * @package celos-rink-schedule
  */
@@ -55,6 +55,8 @@ add_action(
 				},
 			)
 		);
+		// Registered here (not only on the front end) so the block editor shows it styled too.
+		wp_register_style( 'celos-rink-schedule', CELOS_RS_URL . 'assets/schedule.css', array(), CELOS_RS_VERSION . '.' . filemtime( __DIR__ . '/assets/schedule.css' ) );
 		register_block_type( __DIR__ . '/block' );
 	}
 );
@@ -79,7 +81,6 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_register_style( 'celos-rink-schedule', CELOS_RS_URL . 'assets/schedule.css', array(), CELOS_RS_VERSION . '.' . filemtime( __DIR__ . '/assets/schedule.css' ) );
 		wp_register_script( 'celos-rink-schedule', CELOS_RS_URL . 'assets/schedule.js', array(), CELOS_RS_VERSION . '.' . filemtime( __DIR__ . '/assets/schedule.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 );
@@ -111,6 +112,26 @@ add_filter(
 			return substr_replace( $content, $schedule . "\n", $m[0][1], 0 );
 		}
 		return $content . $schedule;
+	},
+	20
+);
+
+/* Structured data for search engines and AI tools: the rink and its next week of sessions. */
+add_action(
+	'wp_head',
+	function () {
+		if ( ! is_singular( 'page' ) ) {
+			return;
+		}
+		$post     = get_queried_object();
+		$location = (int) get_post_meta( $post->ID, CELOS_RS_META, true );
+		if ( ! $location || ! celos_rs_sessions( $location ) ) {
+			return;
+		}
+		$graph = celos_rs_jsonld( $location, $post );
+		if ( $graph ) {
+			printf( "<script type=\"application/ld+json\">%s</script>\n", wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) );
+		}
 	},
 	20
 );
