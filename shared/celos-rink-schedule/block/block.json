@@ -26,7 +26,7 @@
 	"supports": {
 		"html": false,
 		"align": false,
-		"multiple": false
+		"multiple": true
 	},
 	"editorScript": "file:./index.js",
 	"style": "celos-rink-schedule",

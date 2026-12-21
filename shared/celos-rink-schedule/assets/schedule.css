@@ -73,6 +73,23 @@
 	.celos-rs-grid-wrap { display: none; }
 	.celos-rs-days { display: block; }
 }
+/* Phones: the list of days cut after today and half of the next day, fading out. */
+.celos-rink-schedule.is-collapsed .celos-rs-week:not([hidden]) .celos-rs-days {
+	max-height: var(--rs-cut, none); overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
+}
+.celos-rs-more {
+	display: block; width: 100%; margin: .25rem 0 0; padding: .45rem .9rem; cursor: pointer;
+	font: inherit; font-size: .9rem; font-weight: 700; border-radius: 4px;
+	border: 1px solid var(--rs-accent); background: var(--rs-wash); color: var(--rs-accent);
+}
+.celos-rs-more[hidden] { display: none; }
+.celos-rs-more::after { content: " ▾"; }
+.celos-rs-more[aria-expanded="true"]::after { content: " ▴"; }
 @media print {
+	.celos-rink-schedule.is-collapsed .celos-rs-week .celos-rs-days { max-height: none; -webkit-mask-image: none; mask-image: none; }
+	.celos-rs-more { display: none; }
+
 	.celos-rs-nav { display: none; }
 }
