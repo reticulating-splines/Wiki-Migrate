@@ -162,6 +162,7 @@ body:not(.celos-style-dufferin) .celos-content :is(h4, h5).wp-block-heading:not(
 
 /* Images: the archive's photos are small; float them on wide screens, centre them on phones. */
 .celos-content .wp-block-image img { height: auto; max-width: 100%; }
+.celos-content iframe { max-width: 100%; } /* embedded maps and videos fit phones */
 .celos-content .wp-block-image.alignright, .celos-content .wp-block-image.alignleft,
 .celos-content .wp-block-image.is-style-frame {
 	background: var(--wp--preset--color--paper);
