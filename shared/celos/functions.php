@@ -246,9 +246,11 @@ add_filter(
  */
 add_filter(
 	'render_block_core/site-title',
-	function ( $html ) {
+	function ( $html, $block ) {
 		$tagline = trim( (string) get_option( 'celos_header_tagline' ) );
-		if ( '' === $tagline || is_admin() ) {
+		// Only the header's site title (the footer has one too).
+		$is_header = str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'celos-site-title' );
+		if ( '' === $tagline || ! $is_header || is_admin() ) {
 			return $html;
 		}
 		$tagline = wp_kses(
@@ -262,5 +264,6 @@ add_filter(
 		);
 		return '<div class="celos-title-stack">' . $html . '<p class="celos-header-tagline">' . $tagline . '</p></div>';
 	},
-	20
+	20,
+	2
 );
