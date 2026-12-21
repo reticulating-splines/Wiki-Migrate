@@ -115,8 +115,6 @@ function celos_rs_render( $location, $heading = 'Skating schedule', $max_weeks =
 		$out .= '<h2 class="wp-block-heading">' . esc_html( $heading ) . '</h2>';
 	}
 	$out .= celos_rs_render_notices( $location );
-	$out .= '<p class="celos-rs-intro">Drop-in skating times from the City of Toronto. Times change, especially in bad weather: '
-		. '<a href="' . esc_url( $city ) . '">check the City’s page</a> before you go.</p>';
 
 	if ( $max_weeks > 0 && $all_weeks > count( $weeks ) ) {
 		$out .= '<p class="celos-rs-editor-note"><em>' . esc_html( sprintf( 'Preview of this week. On the site, visitors can page through all %d weeks. The schedule updates itself from the City’s data every day; it can’t be edited here.', $all_weeks ) ) . '</em></p>';
@@ -183,10 +181,15 @@ function celos_rs_render( $location, $heading = 'Skating schedule', $max_weeks =
 		$out .= '</ol></div>';
 	}
 
+	$out .= '<p class="celos-rs-intro"><em>Drop-in skating times from the City of Toronto. Times change, especially in bad weather: '
+		. '<a href="' . esc_url( $city ) . '">check the City’s page</a> before you go.</em></p>';
+
 	$updated = $data['refreshed'] ? wp_date( 'F j, Y', strtotime( $data['refreshed'] . ' 12:00' ), $tz ) : '';
-	$out    .= '<p class="celos-rs-credit">Source: <a href="https://open.toronto.ca/dataset/registered-programs-and-drop-in-courses-offering/">City of Toronto Open Data</a>'
-		. ( $updated ? ', updated ' . esc_html( $updated ) : '' )
-		. '. Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>.</p>';
+	$out    .= '<p class="celos-rs-credit">Sources: City of Toronto Open Data, '
+		. '<a href="https://open.toronto.ca/dataset/registered-programs-and-drop-in-courses-offering/">drop-in programs</a>'
+		. ( $updated ? ' (updated ' . esc_html( $updated ) . ')' : '' )
+		. ' and <a href="https://open.toronto.ca/dataset/outdoor-artificial-ice-rinks/">rink status</a> (checked every hour). '
+		. 'Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>.</p>';
 	$out    .= '</section>';
 	return $out;
 }

@@ -11,7 +11,8 @@
 }
 .celos-rs-editor-note { font-size: .85rem; color: var(--wp--preset--color--muted, #555); }
 .celos-rs-intro, .celos-rs-credit { font-size: .9rem; }
-.celos-rs-credit { color: var(--wp--preset--color--muted, #555); margin-top: .75rem; }
+.celos-rs-intro { margin: 1rem 0 .25rem; }
+.celos-rs-credit { color: var(--wp--preset--color--muted, #555); margin-top: .25rem; font-size: .8rem; }
 
 .celos-rs-nav { display: flex; justify-content: space-between; gap: .5rem; margin: .75rem 0; }
 .celos-rs-nav[hidden] { display: none; }
