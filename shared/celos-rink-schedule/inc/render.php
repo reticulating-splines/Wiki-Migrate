@@ -119,10 +119,6 @@ function celos_rs_render( $location, $heading = 'Skating schedule', $max_weeks =
 	if ( $max_weeks > 0 && $all_weeks > count( $weeks ) ) {
 		$out .= '<p class="celos-rs-editor-note"><em>' . esc_html( sprintf( 'Preview of this week. On the site, visitors can page through all %d weeks. The schedule updates itself from the City’s data every day; it can’t be edited here.', $all_weeks ) ) . '</em></p>';
 	}
-	$out .= '<div class="celos-rs-nav" hidden>'
-		. '<button type="button" class="celos-rs-prev" aria-controls="' . esc_attr( $id ) . '">‹ Previous week</button>'
-		. '<button type="button" class="celos-rs-next" aria-controls="' . esc_attr( $id ) . '">Next week ›</button>'
-		. '</div>';
 
 	foreach ( $weeks as $monday => $week ) {
 		$mon   = new DateTimeImmutable( $monday, $tz );
@@ -180,6 +176,12 @@ function celos_rs_render( $location, $heading = 'Skating schedule', $max_weeks =
 		}
 		$out .= '</ol></div>';
 	}
+
+	// Week buttons under the schedule: people come for the schedule itself.
+	$out .= '<div class="celos-rs-nav" hidden>'
+		. '<button type="button" class="celos-rs-prev" aria-controls="' . esc_attr( $id ) . '">‹ Previous week</button>'
+		. '<button type="button" class="celos-rs-next" aria-controls="' . esc_attr( $id ) . '">Next week ›</button>'
+		. '</div>';
 
 	$out .= '<p class="celos-rs-intro"><em>Drop-in skating times from the City of Toronto. Times change, especially in bad weather: '
 		. '<a href="' . esc_url( $city ) . '">check the City’s page</a> before you go.</em></p>';

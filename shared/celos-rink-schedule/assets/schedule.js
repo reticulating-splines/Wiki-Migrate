@@ -30,8 +30,14 @@
 			prev.disabled = i === 0;
 			next.disabled = i === weeks.length - 1;
 		}
-		prev.addEventListener( 'click', function () { show( Math.max( 0, at - 1 ) ); } );
-		next.addEventListener( 'click', function () { show( Math.min( weeks.length - 1, at + 1 ) ); } );
+		// The buttons are under the schedule: if the new week's heading is above the screen, bring it back.
+		function go( i ) {
+			show( i );
+			var top = weeks[ i ].getBoundingClientRect().top;
+			if ( top < 0 ) { weeks[ i ].scrollIntoView( { block: 'start' } ); }
+		}
+		prev.addEventListener( 'click', function () { go( Math.max( 0, at - 1 ) ); } );
+		next.addEventListener( 'click', function () { go( Math.min( weeks.length - 1, at + 1 ) ); } );
 		nav.hidden = false;
 		box.classList.add( 'is-paged' );
 		show( 0 );
