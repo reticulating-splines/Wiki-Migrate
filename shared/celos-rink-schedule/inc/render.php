@@ -1,0 +1,217 @@
+<?php
+/**
+ * The schedule on the page: one table per week (programs down, days across) for wide
+ * screens, and the same week as a list of days for phones. Every week from this one on is
+ * in the HTML; a small script shows one at a time and marks today, so a page held in a
+ * cache for a day or two still opens on the right week.
+ *
+ * @package celos-rink-schedule
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * "9 am", "5:30 pm".
+ *
+ * @param string $hm "HH:MM".
+ */
+function celos_rs_time( $hm ) {
+	list( $h, $m ) = array_map( 'intval', explode( ':', $hm ) );
+	$ampm          = $h >= 12 && $h < 24 ? 'pm' : 'am';
+	$h12           = $h % 12 ? $h % 12 : 12;
+	if ( 12 === $h && 0 === $m ) {
+		return 'noon';
+	}
+	return $m ? sprintf( '%d:%02d %s', $h12, $m, $ampm ) : sprintf( '%d %s', $h12, $ampm );
+}
+
+/**
+ * "9 am – 4 pm".
+ *
+ * @param string $start "HH:MM".
+ * @param string $end   "HH:MM".
+ */
+function celos_rs_range( $start, $end ) {
+	return celos_rs_time( $start ) . ' – ' . celos_rs_time( $end );
+}
+
+/**
+ * "All ages", "19+", "6–12".
+ *
+ * @param int $min Minimum age.
+ * @param int $max Maximum age, 0 for none.
+ */
+function celos_rs_ages( $min, $max ) {
+	if ( ! $max ) {
+		return $min ? sprintf( 'Ages %d+', $min ) : 'All ages';
+	}
+	return sprintf( 'Ages %d–%d', $min, $max );
+}
+
+/**
+ * The City's page for a location.
+ *
+ * @param int $location City location ID.
+ */
+function celos_rs_city_url( $location ) {
+	return 'https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=' . (int) $location;
+}
+
+/**
+ * The schedule block for one City location, or '' when there is nothing to show.
+ *
+ * @param int    $location City location ID.
+ * @param string $heading  Heading text; '' for none.
+ */
+function celos_rs_render( $location, $heading = 'Skating schedule' ) {
+	$location = (int) $location;
+	$data     = celos_rs_data();
+	$sessions = celos_rs_sessions( $location );
+
+	$tz    = wp_timezone();
+	$today = new DateTimeImmutable( 'today', $tz );
+	// From the Monday of this week; earlier days are kept so this week's table is whole.
+	$from     = $today->modify( 'monday this week' )->format( 'Y-m-d' );
+	$sessions = array_values( array_filter( $sessions, fn( $s ) => $s[0] >= $from ) );
+
+	$city = celos_rs_city_url( $location );
+	if ( ! $sessions ) {
+		if ( ! $data['fetched'] ) {
+			return '';
+		}
+		$notices = celos_rs_render_notices( $location );
+		if ( str_contains( $notices, 'celos-rs-notice ' ) ) {
+			wp_enqueue_style( 'celos-rink-schedule' );
+		}
+		return '<div class="celos-rink-schedule is-empty">'
+			. ( $heading ? '<h2 class="wp-block-heading">' . esc_html( $heading ) . '</h2>' : '' )
+			. $notices
+			. '<p>The City has no drop-in skating times listed for this rink right now. '
+			. '<a href="' . esc_url( $city ) . '">Check the City’s page for this location</a>.</p></div>';
+	}
+
+	// Group by week (Monday), then by program row and day.
+	$weeks = array();
+	foreach ( $sessions as $s ) {
+		list( $date, $start, $end, $title, $min, $max ) = $s;
+		$monday = ( new DateTimeImmutable( $date, $tz ) )->modify( 'monday this week' )->format( 'Y-m-d' );
+		$row    = $title . "\0" . celos_rs_ages( $min, $max );
+		$weeks[ $monday ]['rows'][ $row ][ $date ][] = array( $start, $end );
+		$weeks[ $monday ]['days'][ $date ][]         = array( $start, $title, celos_rs_ages( $min, $max ), celos_rs_range( $start, $end ) );
+	}
+	ksort( $weeks );
+
+	wp_enqueue_style( 'celos-rink-schedule' );
+	wp_enqueue_script( 'celos-rink-schedule' );
+
+	$id  = 'celos-rs-' . $location . '-' . wp_unique_id();
+	$out = '<section class="celos-rink-schedule" id="' . esc_attr( $id ) . '" aria-label="' . esc_attr( $heading ? $heading : 'Skating schedule' ) . '">';
+	if ( $heading ) {
+		$out .= '<h2 class="wp-block-heading">' . esc_html( $heading ) . '</h2>';
+	}
+	$out .= celos_rs_render_notices( $location );
+	$out .= '<p class="celos-rs-intro">Drop-in skating times from the City of Toronto. Times change, especially in bad weather: '
+		. '<a href="' . esc_url( $city ) . '">check the City’s page</a> before you go.</p>';
+
+	$out .= '<div class="celos-rs-nav" hidden>'
+		. '<button type="button" class="celos-rs-prev" aria-controls="' . esc_attr( $id ) . '">‹ Previous week</button>'
+		. '<button type="button" class="celos-rs-next" aria-controls="' . esc_attr( $id ) . '">Next week ›</button>'
+		. '</div>';
+
+	foreach ( $weeks as $monday => $week ) {
+		$mon   = new DateTimeImmutable( $monday, $tz );
+		$days  = array();
+		for ( $i = 0; $i < 7; $i++ ) {
+			$days[] = $mon->modify( "+$i days" );
+		}
+		$sunday = end( $days );
+		$label  = 'Week of ' . wp_date( 'F j', $mon->getTimestamp(), $tz );
+
+		$out .= '<div class="celos-rs-week" data-start="' . esc_attr( $monday ) . '" data-end="' . esc_attr( $sunday->format( 'Y-m-d' ) ) . '">';
+		$out .= '<h3 class="celos-rs-week-title">' . esc_html( $label ) . '</h3>';
+
+		// Wide screens: a grid.
+		$out .= '<div class="celos-rs-grid-wrap"><table class="celos-rs-grid"><caption class="screen-reader-text">' . esc_html( $label ) . '</caption><thead><tr><th scope="col">Program</th>';
+		foreach ( $days as $d ) {
+			$out .= '<th scope="col" data-date="' . esc_attr( $d->format( 'Y-m-d' ) ) . '"><abbr title="' . esc_attr( wp_date( 'l', $d->getTimestamp(), $tz ) ) . '">' . esc_html( wp_date( 'D', $d->getTimestamp(), $tz ) ) . '</abbr><span>' . esc_html( wp_date( 'M j', $d->getTimestamp(), $tz ) ) . '</span></th>';
+		}
+		$out .= '</tr></thead><tbody>';
+		$rows = $week['rows'];
+		uksort( $rows, 'strnatcasecmp' );
+		foreach ( $rows as $row => $by_date ) {
+			list( $title, $ages ) = explode( "\0", $row );
+			$out                 .= '<tr><th scope="row">' . esc_html( $title ) . '<small>' . esc_html( $ages ) . '</small></th>';
+			foreach ( $days as $d ) {
+				$key   = $d->format( 'Y-m-d' );
+				$times = $by_date[ $key ] ?? array();
+				$out  .= '<td data-date="' . esc_attr( $key ) . '">';
+				foreach ( $times as $t ) {
+					$out .= '<span class="celos-rs-time"><span>' . esc_html( celos_rs_time( $t[0] ) ) . ' –</span> <span>' . esc_html( celos_rs_time( $t[1] ) ) . '</span></span>';
+				}
+				$out .= '</td>';
+			}
+			$out .= '</tr>';
+		}
+		$out .= '</tbody></table></div>';
+
+		// Phones: a list of days.
+		$out .= '<ol class="celos-rs-days">';
+		foreach ( $days as $d ) {
+			$key   = $d->format( 'Y-m-d' );
+			$items = $week['days'][ $key ] ?? array();
+			usort( $items, fn( $a, $b ) => $a[0] <=> $b[0] );
+			$out .= '<li data-date="' . esc_attr( $key ) . '"><h4>' . esc_html( wp_date( 'l, M j', $d->getTimestamp(), $tz ) ) . '</h4>';
+			if ( ! $items ) {
+				$out .= '<p class="celos-rs-none">No drop-in skating.</p>';
+			} else {
+				$out .= '<ul>';
+				foreach ( $items as $it ) {
+					$out .= '<li><span class="celos-rs-time">' . esc_html( $it[3] ) . '</span> ' . esc_html( $it[1] ) . ' <small>(' . esc_html( $it[2] ) . ')</small></li>';
+				}
+				$out .= '</ul>';
+			}
+			$out .= '</li>';
+		}
+		$out .= '</ol></div>';
+	}
+
+	$updated = $data['refreshed'] ? wp_date( 'F j, Y', strtotime( $data['refreshed'] . ' 12:00' ), $tz ) : '';
+	$out    .= '<p class="celos-rs-credit">Source: <a href="https://open.toronto.ca/dataset/registered-programs-and-drop-in-courses-offering/">City of Toronto Open Data</a>'
+		. ( $updated ? ', updated ' . esc_html( $updated ) : '' )
+		. '. Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/">Open Government Licence – Toronto</a>.</p>';
+	$out    .= '</section>';
+	return $out;
+}
+
+/**
+ * The City's current notices for a location, as a box; an empty (hidden) box when there are
+ * none, so the page script can fill it in if a notice appears after the page was cached.
+ *
+ * @param int $location City location ID.
+ */
+function celos_rs_render_notices( $location ) {
+	$location = (int) $location;
+	$items    = celos_rs_notices( $location );
+	$attrs    = ' data-location="' . esc_attr( $location ) . '" data-endpoint="' . esc_url( rest_url( 'celos-rinks/v1/notices/' . $location ) ) . '"';
+	if ( ! $items ) {
+		return '<div class="celos-rs-notices"' . $attrs . ' hidden></div>';
+	}
+	$tz  = wp_timezone();
+	$out = '<div class="celos-rs-notices" role="status"' . $attrs . '>';
+	foreach ( $items as $n ) {
+		$when  = $n['posted'] ? strtotime( $n['posted'] . ' ' . $tz->getName() ) : 0;
+		$class = 0 === $n['status'] ? 'is-closed' : 'is-notice';
+		$label = $n['reason'] ? $n['reason'] : 'Notice';
+		// Skip a comment that only repeats the reason.
+		$comment = strcasecmp( trim( $n['comment'], " .\t" ), trim( $label, " .\t" ) ) && strcasecmp( str_replace( ' ', '', $n['comment'] ), str_replace( ' ', '', $label ) ) ? $n['comment'] : '';
+		$out    .= '<p class="celos-rs-notice ' . $class . '"><strong>City notice: ' . esc_html( $label ) . '.</strong>';
+		if ( $comment ) {
+			$out .= ' ' . esc_html( $comment );
+		}
+		if ( $when ) {
+			$out .= ' <span class="celos-rs-posted">(Posted ' . esc_html( wp_date( 'M j, g:i a', $when, $tz ) ) . ')</span>';
+		}
+		$out .= '</p>';
+	}
+	return $out . '</div>';
+}

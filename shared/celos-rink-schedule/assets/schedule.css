@@ -1,0 +1,68 @@
+/* Rink schedule: grid on wide screens, list of days on phones. Colours come from the CELOS theme. */
+.celos-rink-schedule {
+	--rs-line: #d6d6d6;
+	--rs-accent: var(--wp--preset--color--primary-dark, #4a7d4a);
+	--rs-wash: var(--wp--preset--color--primary-wash, #eef6ee);
+	--rs-light: var(--wp--preset--color--primary-light, #cde8cd);
+	margin-block: 2rem;
+	clear: both;
+}
+.celos-rs-intro, .celos-rs-credit { font-size: .9rem; }
+.celos-rs-credit { color: var(--wp--preset--color--muted, #555); margin-top: .75rem; }
+
+.celos-rs-nav { display: flex; justify-content: space-between; gap: .5rem; margin: .75rem 0; }
+.celos-rs-nav[hidden] { display: none; }
+.celos-rs-nav button {
+	font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+	padding: .4rem .9rem; border-radius: 4px;
+	border: 1px solid var(--rs-accent); background: #fff; color: var(--rs-accent);
+}
+.celos-rs-nav button:hover:not(:disabled) { background: var(--rs-wash); }
+.celos-rs-nav button:disabled { opacity: .4; cursor: default; }
+
+.celos-rs-week + .celos-rs-week { margin-top: 1.5rem; }
+.is-paged .celos-rs-week + .celos-rs-week { margin-top: 0; }
+.celos-rs-week-title { font-size: 1.1rem; margin: .5rem 0; }
+
+/* City notices */
+.celos-rs-notices[hidden] { display: none; }
+.celos-rs-notice { margin: .5rem 0; padding: .6rem .8rem; border-left: 5px solid #b7791f; background: #fff8e6; font-size: .95rem; }
+.celos-rs-notice.is-closed { border-left-color: #b42318; background: #fdecea; }
+.celos-rs-posted { color: var(--wp--preset--color--muted, #555); font-size: .85rem; white-space: nowrap; }
+
+/* Grid */
+.celos-rs-grid-wrap { overflow-x: auto; }
+.celos-rs-grid { width: 100%; border-collapse: collapse; font-size: .85rem; table-layout: fixed; min-width: 46rem; }
+.celos-rs-grid th, .celos-rs-grid td { border: 1px solid var(--rs-line); padding: .35rem .3rem; vertical-align: middle; text-align: center; }
+.celos-rs-grid thead th { background: var(--rs-wash); font-weight: 700; line-height: 1.2; }
+.celos-rs-grid thead th abbr { text-decoration: none; display: block; }
+.celos-rs-grid thead th span { display: block; font-weight: 400; font-size: .8rem; }
+.celos-rs-grid thead th:first-child { width: 22%; }
+.celos-rs-grid tbody th { text-align: left; font-weight: 700; background: #fafafa; }
+.celos-rs-grid tbody th small { display: block; font-weight: 400; color: var(--wp--preset--color--muted, #555); }
+.celos-rs-grid .celos-rs-time { display: block; }
+.celos-rs-grid .celos-rs-time > span { white-space: nowrap; }
+.celos-rs-grid .celos-rs-time + .celos-rs-time { margin-top: .35rem; padding-top: .35rem; border-top: 1px dotted var(--rs-line); }
+.celos-rs-grid .is-today { background: var(--rs-light); }
+.celos-rs-grid .is-past { background: #f1f1f1; color: #999; }
+.celos-rs-grid thead th.is-today { background: var(--rs-accent); color: #fff; }
+
+/* List of days (phones) */
+.celos-rs-days { display: none; list-style: none; margin: 0; padding: 0; }
+.celos-rs-days > li { border-top: 1px solid var(--rs-line); padding: .5rem 0; }
+.celos-rs-days h4 { margin: 0 0 .25rem; font-size: 1rem; }
+.celos-rs-days ul { margin: 0; padding-left: 1.1rem; }
+.celos-rs-days small { color: var(--wp--preset--color--muted, #555); }
+.celos-rs-days .celos-rs-time { font-weight: 700; white-space: nowrap; }
+.celos-rs-days .celos-rs-none { margin: 0; color: var(--wp--preset--color--muted, #555); font-size: .9rem; }
+.celos-rs-days > li.is-today { background: var(--rs-wash); border-left: 4px solid var(--rs-accent); padding-left: .5rem; }
+.celos-rs-days > li.is-today h4::after { content: " (today)"; font-weight: 400; }
+.celos-rs-days > li.is-past { display: none; }
+
+@media (max-width: 720px) {
+	.celos-rs-grid-wrap { display: none; }
+	.celos-rs-days { display: block; }
+}
+@media print {
+	.celos-rs-nav { display: none; }
+}

@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "celos/rink-schedule",
+	"title": "Rink schedule",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "The City of Toronto's drop-in skating times for this rink, updated daily. Without this block the schedule goes at the end of the page.",
+	"keywords": [
+		"skate",
+		"shinny",
+		"rink",
+		"schedule",
+		"hours"
+	],
+	"textdomain": "celos-rink-schedule",
+	"attributes": {
+		"locationId": {
+			"type": "number"
+		},
+		"heading": {
+			"type": "string",
+			"default": "Skating schedule"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"multiple": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId"
+	]
+}
