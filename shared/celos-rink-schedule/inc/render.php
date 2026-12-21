@@ -275,6 +275,23 @@ function celos_rs_jsonld( $location, $post ) {
 	$image  = $img_id ? wp_get_attachment_image_url( $img_id, 'full' ) : '';
 	$offer  = array( '@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/InStock', 'url' => $url );
 
+	/*
+	 * A fresh City closure notice (status 0, posted in the last 7 days) cancels the sessions
+	 * from its posting date on. Older ones are often left up after the rink reopens (the City's
+	 * own page then lists skating as usual), so they don't. When the City takes a notice
+	 * down, the hourly refresh drops it and the sessions are listed as scheduled again.
+	 */
+	$closed_from = '';
+	$closed_why  = '';
+	$fresh       = $today->modify( '-7 days' )->format( 'Y-m-d H:i:s' );
+	foreach ( celos_rs_notices( $location ) as $n ) {
+		if ( 0 === $n['status'] && $n['posted'] >= $fresh ) {
+			$closed_from = substr( $n['posted'], 0, 10 );
+			$closed_why  = $n['reason'] ? $n['reason'] : 'Closed';
+			break; // Newest first.
+		}
+	}
+
 	$graph = array( $rink );
 	foreach ( celos_rs_sessions( $location ) as $s ) {
 		list( $date, $start, $end, $title, $min, $max ) = $s;
@@ -298,6 +315,10 @@ function celos_rs_jsonld( $location, $post ) {
 		);
 		if ( $ages ) {
 			$event['typicalAgeRange'] = $ages;
+		}
+		if ( $closed_from && $date >= $closed_from ) {
+			$event['eventStatus'] = 'https://schema.org/EventCancelled';
+			$event['description'] = sprintf( 'Cancelled: the City has posted a closure notice for this rink (%s). Check the City’s page for when it reopens.', $closed_why );
 		}
 		if ( $image ) {
 			$event['image'] = $image;
