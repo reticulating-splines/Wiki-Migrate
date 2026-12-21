@@ -172,6 +172,14 @@ body:not(.celos-style-dufferin) .celos-content :is(h4, h5).wp-block-heading:not(
 .celos-content .wp-block-image.alignright { float: right; margin: 0.25rem 0 0.75rem 1.25rem; }
 .celos-content .wp-block-image.alignleft { float: left; margin: 0.25rem 1.25rem 0.75rem 0; }
 .celos-content .wp-block-image figcaption { margin: 0.25rem 0 0; text-align: center; }
+/* Text never squeezes into a sliver between floated photos: this invisible box
+   needs 16em of room for one line, so text starts at the first spot that wide. The
+   negative margin means it takes up no space itself. */
+.celos-content :is(p, ul, ol, h3, h4, h5, h6):not([class*="is-divider-"])::before {
+	content: ""; display: block; overflow: hidden; width: min(16em, 100%);
+	height: 1.5em; margin-bottom: -1.5em;
+}
+.celos-content :is(.is-style-letter, .is-style-announce, .is-style-document) { min-width: min(16em, 100%); }
 @media (max-width: 600px) {
 	.celos-content .wp-block-image.alignright, .celos-content .wp-block-image.alignleft {
 		float: none; margin: 1rem auto; max-width: 100%; width: fit-content;
