@@ -35,6 +35,7 @@ const CELOS_RS_CRON = 'celos_rink_schedule_refresh';
 
 require_once __DIR__ . '/inc/data.php';
 require_once __DIR__ . '/inc/render.php';
+require_once __DIR__ . '/inc/sitemap.php';
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once __DIR__ . '/inc/cli.php';
 }
