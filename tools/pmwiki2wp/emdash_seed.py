@@ -157,7 +157,7 @@ class PT:
             if not m:
                 self.missing_media.add(ref["path"])
                 return None
-            return m["url"]
+            return m["url"] + ("#" + ref["anchor"] if ref.get("anchor") else "")
         if k == "page":
             u = self.site.url.get(ref["page"])
             if not u:
