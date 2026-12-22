@@ -171,9 +171,45 @@ function celos_rs_refresh() {
 		false
 	);
 	/** Fires after the schedule data changes (e.g. to purge page caches). */
-	do_action( 'celos_rink_schedule_updated', array_keys( $locations ) );
+	do_action( 'celos_rink_schedule_updated', array_keys( $wanted ) );
 	return true;
 }
+
+/**
+ * Clear the cached copies of the pages that show these locations (xSpeed page cache).
+ * Does nothing on a site without xSpeed.
+ *
+ * @param int[] $locations City location IDs.
+ * @return int Pages asked for.
+ */
+function celos_rs_purge_pages( $locations ) {
+	$locations = array_filter( array_map( 'intval', (array) $locations ) );
+	if ( ! $locations || ! is_callable( array( 'XSpeed\\Cache', 'purge_urls' ) ) ) {
+		return 0;
+	}
+	$ids  = get_posts(
+		array(
+			'post_type'      => 'any',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- cron only, about 50 pages.
+				array(
+					'key'     => CELOS_RS_META,
+					'value'   => $locations,
+					'compare' => 'IN',
+				),
+			),
+		)
+	);
+	$urls = array_filter( array_map( 'get_permalink', $ids ) );
+	if ( $urls ) {
+		XSpeed\Cache::purge_urls( array_values( $urls ), 'rink schedule' );
+	}
+	return count( $urls );
+}
+add_action( 'celos_rink_schedule_updated', 'celos_rs_purge_pages' );
+add_action( 'celos_rink_notices_updated', 'celos_rs_purge_pages' );
 
 /* ---------------------------------------------------------------------------
  * Live notices: closures and problems the City posts per rink
@@ -225,6 +261,8 @@ function celos_rs_refresh_notices() {
 			);
 		}
 	}
+	$old = get_option( CELOS_RS_NOTICES_OPTION );
+	$old = is_array( $old['notices'] ?? null ) ? $old['notices'] : array();
 	update_option(
 		CELOS_RS_NOTICES_OPTION,
 		array(
@@ -233,6 +271,16 @@ function celos_rs_refresh_notices() {
 		),
 		false
 	);
+	$changed = array();
+	foreach ( array_unique( array_merge( array_keys( $old ), array_keys( $notices ) ) ) as $loc ) {
+		if ( ( $old[ $loc ] ?? array() ) !== ( $notices[ $loc ] ?? array() ) ) {
+			$changed[] = (int) $loc;
+		}
+	}
+	if ( $changed ) {
+		/** Fires after the City's notices change, with the locations they changed for. */
+		do_action( 'celos_rink_notices_updated', $changed );
+	}
 	return true;
 }
 
