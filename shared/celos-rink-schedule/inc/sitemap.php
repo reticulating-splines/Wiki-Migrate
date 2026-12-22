@@ -13,6 +13,22 @@ const CELOS_RS_SITEMAP_PATH = 'rinks-sitemap.xml';
 const CELOS_RS_SITEMAP_KEY  = 'celos_rs_sitemap';
 
 /**
+ * The published page listing every rink, or null. A site without one (dufferinpark.ca,
+ * which shows a single rink) has no rinks sitemap.
+ *
+ * @return WP_Post|null
+ */
+function celos_rs_sitemap_list() {
+	/**
+	 * The page listing every rink; the pages it links to are in the sitemap.
+	 *
+	 * @param string $path Page path.
+	 */
+	$list = get_page_by_path( (string) apply_filters( 'celos_rink_schedule_sitemap_list', 'list-of-rinks' ) );
+	return $list && 'publish' === $list->post_status ? $list : null;
+}
+
+/**
  * The rink pages: [post ID => last modified, unix time].
  *
  * @return array<int,int>
@@ -40,13 +56,8 @@ function celos_rs_sitemap_pages() {
 	);
 	$scheduled = array_flip( $ids );
 
-	/**
-	 * The page listing every rink; the pages it links to are in the sitemap.
-	 *
-	 * @param string $path Page path.
-	 */
-	$list = get_page_by_path( (string) apply_filters( 'celos_rink_schedule_sitemap_list', 'list-of-rinks' ) );
-	if ( $list && 'publish' === $list->post_status ) {
+	$list = celos_rs_sitemap_list();
+	if ( $list ) {
 		$ids[] = $list->ID;
 		$home  = wp_parse_url( home_url(), PHP_URL_HOST );
 		preg_match_all( '#href="([^"\#?]+)#', $list->post_content, $m );
@@ -88,7 +99,7 @@ add_action(
 	function () {
 		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$base = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
-		if ( ltrim( $base . '/' . CELOS_RS_SITEMAP_PATH, '/' ) !== $path ) {
+		if ( ltrim( $base . '/' . CELOS_RS_SITEMAP_PATH, '/' ) !== $path || ! celos_rs_sitemap_list() ) {
 			return;
 		}
 		status_header( 200 );
@@ -114,7 +125,7 @@ add_action(
 add_filter(
 	'robots_txt',
 	function ( $out, $is_public ) {
-		return $is_public ? rtrim( $out ) . "\nSitemap: " . home_url( '/' . CELOS_RS_SITEMAP_PATH ) . "\n" : $out;
+		return $is_public && celos_rs_sitemap_list() ? rtrim( $out ) . "\nSitemap: " . home_url( '/' . CELOS_RS_SITEMAP_PATH ) . "\n" : $out;
 	},
 	20,
 	2
