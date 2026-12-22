@@ -25,13 +25,17 @@ echo "Exporting the local database and uploads..."
 (cd "$SITE/wordpress" && npx --yes @wordpress/env run cli bash -c \
   'wp db export wp-content/migration/deploy-db.sql && cd wp-content && tar czf migration/deploy-uploads.tgz uploads' >/dev/null 2>&1)
 
+python3 -I "$TOOLS/renamed.py" "$SITE/export" > "$SITE/export/renamed.tsv"
+
 echo "Copying to $SSH..."
 ssh "$SSH" 'mkdir -p tmp/celos-deploy'
 rsync -az --delete "$THEME/" "$SSH:$DIR/wp-content/themes/celos/"
 rsync -az --delete --exclude tools "$ADMIN_PLUGIN/" "$SSH:$DIR/wp-content/plugins/celos-admin/"
-rsync -az --progress "$SITE/export/deploy-db.sql" "$SITE/export/deploy-uploads.tgz" "$TOOLS/wp/wiki-stub.php" "$SSH:tmp/celos-deploy/"
+rsync -az --progress "$SITE/export/deploy-db.sql" "$SITE/export/deploy-uploads.tgz" "$TOOLS/wp/wiki-stub.php" \
+  "$TOOLS/wp/legacy-index.php" "$TOOLS/wp/legacy-urls.sh" "$SITE/export/renamed.tsv" "$SSH:tmp/celos-deploy/"
 
-ssh "$SSH" bash -s -- "$DIR" "$URL" "$LOCAL_URL" "$PREFIXES" <<'REMOTE'
+# ssh joins its arguments and the far shell splits them again, so quote the list.
+ssh "$SSH" bash -s -- "$DIR" "$URL" "$LOCAL_URL" "$(printf %q "$PREFIXES")" <<'REMOTE'
 set -euo pipefail
 DIR="$1"; URL="$2"; LOCAL_URL="$3"; PREFIXES="$4"; STAGE="$HOME/tmp/celos-deploy"
 cd "$DIR"
@@ -65,26 +69,9 @@ wp plugin activate celos-admin koko-analytics --quiet
 # Start the visitor counts at zero (drop local test visits).
 for t in $(wp db query "SHOW TABLES LIKE 'wp\_koko\_analytics%'" --skip-column-names); do wp db query "TRUNCATE TABLE \`$t\`"; done
 
-# Legacy URLs: /[prefix/]wiki/wiki.php -> redirect stub; /[prefix/]wiki/uploads and
-# /prefix/photos etc. -> the files' new home under wp-content/uploads.
-for P in $PREFIXES; do
-  [ "$P" = "." ] && P=""
-  BASE="${P:+$P/}"
-  UP="wp-content/uploads/${BASE}"
-  mkdir -p "${BASE}wiki"
-  cp "$STAGE/wiki-stub.php" "${BASE}wiki/wiki.php"
-  [ -d "${UP}wiki" ] && ln -sfn "$(printf '../%.0s' $(seq 1 $(tr -cd / <<<"${BASE}wiki/" | wc -c)))${UP}wiki" "${BASE}wiki/uploads"
-  # Plain folders the wiki linked to (photos/, pdf/, cityrinksdata/ ...).
-  [ -d "$UP" ] || continue
-  REL=$([ -n "$P" ] && echo "../" || true)
-  for D in "$UP"*/; do
-    [ -d "$D" ] || continue
-    D="${D%/}"; N="${D##*/}"
-    case "$N" in wiki|site|external|wp-*|koko-analytics|[0-9][0-9][0-9][0-9]) continue;; esac
-    [ -z "$P" ] && grep -qx "$N" <<<"$(tr ' ' '\n' <<<"$PREFIXES")" && continue
-    [ -e "${BASE}$N" ] || ln -sfn "${REL}$D" "${BASE}$N"
-  done
-done
+# Old PmWiki addresses (pages, uploads, photo folders) keep working.
+# shellcheck disable=SC2086  # one argument per wiki
+bash "$STAGE/legacy-urls.sh" "$DIR" "$STAGE" $PREFIXES
 wp rewrite flush --quiet
 wp transient delete celos_llms_txt --quiet || true; wp transient delete celos_llms_full_txt --quiet || true
 wp cache flush --quiet || true
