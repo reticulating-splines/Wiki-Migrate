@@ -885,6 +885,19 @@ class BlockParser:
                 node["href"] = n["href"]
             out.append(node)
             return
+        # "picture | caption" with no frame style: a captioned picture, not text with a stray bar
+        if len(meaningful) > 1 and meaningful[0]["t"] == "img" and sum(n["t"] == "img" for n in meaningful) == 1 \
+                and meaningful[1]["t"] == "text" and re.match(r"\s*\|", meaningful[1]["v"]):
+            n = meaningful[0]
+            node = {"t": "image", "src": n["src"], "align": align or "center"}
+            if n.get("href"):
+                node["href"] = n["href"]
+            first = re.sub(r"^\s*\|+\s*", "", meaningful[1]["v"])
+            cap = ([dict(meaningful[1], v=first)] if first else []) + inl[inl.index(meaningful[1]) + 1:]
+            if any(c["t"] != "text" or c["v"].strip() for c in cap):
+                node["caption"] = cap
+            out.append(node)
+            return
         node = {"t": "para", "c": inl}
         if align:
             node["align"] = align
