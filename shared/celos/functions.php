@@ -98,7 +98,8 @@ add_action(
 add_action(
 	'template_redirect',
 	function () {
-		$moved = is_404() ? get_option( 'celos_moved_pages' ) : null;
+		// WordPress can match an old path's last part to a file of that name (/dogs-2/news/ -> news.html).
+		$moved = is_404() || is_attachment() ? get_option( 'celos_moved_pages' ) : null;
 		if ( ! is_array( $moved ) ) {
 			return;
 		}
