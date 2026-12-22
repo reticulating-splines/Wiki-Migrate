@@ -218,6 +218,16 @@ LEGACY_PATH = re.compile(
 )
 
 
+def _upload_ref(wiki: str, path: str, current_group: str = "") -> dict:
+    path, _, anchor = path.partition("#")
+    if current_group and "/" not in path:
+        path = f"{current_group}/{path}"
+    ref = {"kind": "upload", "wiki": wiki, "path": path}
+    if anchor:
+        ref["anchor"] = anchor
+    return ref
+
+
 def _site_path(path: str, current_group: str) -> dict | None:
     m = LEGACY_PATH.match(path)
     if not m:
@@ -231,7 +241,7 @@ def _site_path(path: str, current_group: str) -> dict | None:
         elif prefix:
             return None
     if m.group("up"):
-        return {"kind": "upload", "wiki": prefix, "path": m.group("file")}
+        return _upload_ref(prefix, m.group("file"))
     page = m.group("page")
     if not page:
         dg = SITE["wikis"][prefix].get("default_group", "Main")
@@ -298,9 +308,7 @@ def classify_url(url: str, current_group: str) -> dict:
         return im
     if u.startswith("Uploads:") or u.startswith("Attach:"):
         path = u.split(":", 1)[1].strip()
-        if "/" not in path:
-            path = f"{current_group}/{path}"
-        return {"kind": "upload", "wiki": wiki, "path": path}
+        return _upload_ref(wiki, path, current_group)
     if u.startswith("Path:"):
         u = u[5:].strip()
         if not u.startswith("/"):
@@ -314,7 +322,7 @@ def classify_url(url: str, current_group: str) -> dict:
         path = m.group(2) or "/"
         r = _site_path(path, current_group)
         if r:
-            if m.group(3) and r["kind"] == "page":
+            if m.group(3) and r["kind"] in ("page", "upload"):
                 r["anchor"] = m.group(3)[1:]
             return r
         if path in ("/", "/index.html", "/index.php"):

@@ -77,7 +77,9 @@ class Resolver:
             return "/"
         if k in ("upload", "file"):
             m = self.media_for(ref)
-            return m["url"] if m else None
+            if not m:
+                return None
+            return m["url"] + ("#" + ref["anchor"] if ref.get("anchor") else "")
         if k == "page":
             p = self.pages.get(ref["page"])
             if not p:
