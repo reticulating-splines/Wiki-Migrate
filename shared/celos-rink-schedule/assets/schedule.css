@@ -73,6 +73,17 @@
 	.celos-rs-grid-wrap { display: none; }
 	.celos-rs-days { display: block; }
 }
+/* Browsers without container queries (Safari before 16, so iPhone 7 and older): go by the window's width.
+   The second range is where the left sidebar sits beside the page column and narrows it. */
+@supports not (container-type: inline-size) {
+	.celos-rs-grid { font-size: .78rem; }
+	.celos-rs-grid thead th span { font-size: .72rem; }
+	.celos-rs-grid th, .celos-rs-grid td { padding: .3rem .15rem; }
+	@media (max-width: 660px), (min-width: 782px) and (max-width: 900px) {
+		.celos-rs-grid-wrap { display: none; }
+		.celos-rs-days { display: block; }
+	}
+}
 /* Phones: the list of days cut after today and half of the next day, fading out. */
 .celos-rink-schedule.is-collapsed .celos-rs-week:not([hidden]) .celos-rs-days {
 	max-height: var(--rs-cut, none); overflow: hidden;
